@@ -808,6 +808,14 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 .nll button b{min-width:26px;opacity:.6}.nll button span{flex:1;min-width:0}
 .nll button.on{background:var(--card2);font-weight:700}.nll .nlp{opacity:.7}.nll .nlp.ok{color:#12b5c4;opacity:1;font-weight:700}
 </style>
+<style id="v1103">
+/* v1.103 gabungkan siswa ganda */
+.gdBan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff4d6;color:#6b4b00;border:1px solid #f0d58a;font-size:14px}
+[data-theme=gelap] .gdBan,[data-theme=angkasa] .gdBan{background:#3a2f12;color:#ffe3a1;border-color:#6b5520}
+.gdDlg{max-width:520px}.gdL{max-height:55vh;overflow:auto;display:grid;gap:8px;margin:8px 0}
+.gdG{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid rgba(127,127,127,.3);border-radius:10px;cursor:pointer}
+.gdG input{margin-top:3px;width:18px;height:18px;flex:none}.gdG>span{display:grid;gap:2px;min-width:0}.gdG small{display:block;opacity:.85;overflow-wrap:anywhere}.gdKos{color:#b4232a}
+</style>
 <style id="v1102">
 /* v1.102 Penilaian Tasmi (Input Nilai › Tasmi) */
 .tsm-top{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
@@ -899,7 +907,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.102';
+const VERSI='v1.103';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -976,7 +984,7 @@ function saved(){const e=$('#saveInd');e.classList.add('busy');e.lastChild.textC
 const soon=(t,n)=>`<h1>${t}</h1><div class="card"><h3>Segera hadir</h3><p class="mut">Halaman ini dikerjakan di ${n}. Kerangka, tema, dan penyimpanan sudah siap.</p></div>`;
 const VIEWS={
  dashboard:()=>viewDash(),
- siswa(){const n=S.ks.length;return `<div class="md"><div class="md-l"><div class="hd"><h1>Siswa <span class="mut">(${n})</span></h1><button class="btn" id="add">+ Tambah siswa</button><div class="mw"><button class="sm mbtn" id="mnuB" aria-label="Menu impor dan ekspor" aria-haspopup="true" aria-expanded="false">⋯</button><div class="mnu" id="mnu" hidden><button id="imp">Impor dari Excel</button><button id="exp">Ekspor leger + rapor (Excel)</button><button id="impRk">Impor dari Rekap Nilai (.json)</button></div></div></div><input type="file" id="impIn" accept=".xlsx,.xls" hidden><input type="file" id="impRkIn" accept=".json,application/json" hidden>
+ siswa(){const n=S.ks.length;return `<div class="md"><div class="md-l"><div class="hd"><h1>Siswa <span class="mut">(${n})</span></h1><button class="btn" id="add">+ Tambah siswa</button><div class="mw"><button class="sm mbtn" id="mnuB" aria-label="Menu impor dan ekspor" aria-haspopup="true" aria-expanded="false">⋯</button><div class="mnu" id="mnu" hidden><button id="imp">Impor dari Excel</button><button id="exp">Ekspor leger + rapor (Excel)</button><button id="impRk">Impor dari Rekap Nilai (.json)</button><button id="dup">Gabungkan siswa ganda…</button></div></div></div><input type="file" id="impIn" accept=".xlsx,.xls" hidden><input type="file" id="impRkIn" accept=".json,application/json" hidden>
   <div class="card">${n?'<div class="swh"><span>No</span><span>Nama</span><span>NIS</span><span>NISN</span><span>Tahfidz</span><span>BTQ</span><span></span></div>'+S.ks.map(s=>`<div class="sw${s.id===SELS&&DESK()?' sel':''}" data-r="${s.id}" role="button" tabindex="0"><b>${s.no}</b><div class="nm"><b>${esc(s.nama)}</b><span class="mut mob">NIS ${esc(s.nis)||'–'} · NISN ${esc(s.nisn)||'–'}</span>${klpBadge(s)}</div><span class="dk">${esc(s.nis)||'–'}</span><span class="dk">${esc(s.nisn)||'–'}</span><span class="dk">${kChip(s,'tahfidz')}</span><span class="dk">${kChip(s,'btq')}</span><span class="chev" aria-hidden="true">›</span></div>`).join(''):'<p class="mut">Belum ada siswa. Tambah satu per satu, tempel daftar nama, atau impor leger Excel lewat menu ⋯.</p>'}</div>
   <div class="card fold"><details><summary>Tempel banyak nama</summary><p class="mut" style="margin:8px 0">Satu siswa per baris. Boleh salin kolom NIS, NISN, dan Nama dari Excel; kolom dikenali otomatis.</p><textarea id="bulk" placeholder="ABDUL AZIZ JAELANI&#10;ACHMAD AKMAL SAPUTRA"></textarea><div class="row"><button class="btn" id="bulkGo">Tambahkan</button></div></details></div>
   ${n?`<div class="card fold"><details><summary>Validasi nama, NIS &amp; NISN</summary><p class="mut" style="margin:8px 0 10px">Mencocokkan nama siswa dengan daftar resmi (Rapor Digital Madrasah), menyesuaikan ejaan, lalu mengisi NIS dan NISN. Setoran dan nilai tidak berubah.</p><button class="btn" id="cocokNis">Cocokkan &amp; isi NIS/NISN</button></details></div>`:''}
@@ -1009,6 +1017,7 @@ const VIEWS={
   <p><b>Setoran</b> – centang Selesai pada tahfidz otomatis mengisi ayat terakhir surat; ayat otomatis terisi ayat terakhir yang disetor (tombol −, +1, +3 menggeser ayat); geser layar ke kiri/kanan untuk pindah siswa.</p>
   <p><b>Setoran harian</b> – siswa tampil berurutan otomatis (belum pernah setor dulu, lalu yang terlama belum setor; yang sudah setor hari itu paling akhir; tombol Urutan untuk kembali ke nomor absen). Pilih Tahfidz/BTQ, isi juz lalu surat dan ayat muncul otomatis. Simpan, dan posisi terakhir langsung masuk kolom Pencapaian di rapor. Salah simpan? Ketuk Urungkan di notifikasi yang muncul sekitar 7 detik. Siswa yang tidak setor dicatat lewat pilihan “Tidak setor…” di bagian Lainnya (Sakit, Izin, dll.): ditandai ✗ di daftar dan dilewati di antrean; menyimpan setoran membatalkan catatannya.</p>
   <p><b>Keterangan &amp; koordinator BTQ</b> – di Setoran satu per satu (Tahfidz dan BTQ), bagian Lainnya memuat Keterangan yang bisa diisi dari dropdown Kelancaran (Lancar, Cukup lancar, Kurang lancar, Terbata-bata), catatan cepat yang diketuk (Tajwid, Makhroj, dll.), dan/atau ketikan sendiri; semuanya digabung dan muncul di Riwayat serta kolom Keterangan di Rekap bulan (hanya keterangan terbaru yang tampil; Rekap Harian juga memuatnya, dan bila hari itu tidak diisi keterangan maka yang muncul keterangan terakhir yang pernah diisi lengkap dengan tanggalnya, termasuk di teks Salin/Bagikan. Sakit/Izin dst. tetap dihitung di kolom Keterangan Rekap bulan). Di BTQ, pilihan "Setelah setoran ini" punya tiga isi: Lancar, Ulang lagi (belum lancar), dan Koordinator (status Setor ke Koordinator di Rekap); hanya satu yang bisa dipilih. </p>
+  <p><b>Siswa ganda</b> – bila satu siswa tercatat dua kali di kelas yang sama (nama sama, atau NIS/NISN sama), halaman Siswa menampilkan peringatan kuning. Ketuk <i>Periksa &amp; gabungkan</i> (atau menu ⋯ › Gabungkan siswa ganda…): data ganda digabung ke satu siswa utama, setoran dan nilai dari keduanya disatukan tanpa ada yang dibuang; data ganda yang kosong cukup dihapus. Bila nilai yang sama berisi beda di kedua data, nilai siswa utama dipakai dan perbedaannya ditampilkan. Bisa diurungkan.</p>
   <p><b>Mundurkan &amp; halaman</b> – di Setoran satu per satu, tombol "Mundurkan (belum siap)" di bagian Lainnya memindahkan siswa ke belakang antrean (tandanya ⏭; ketuk "Batal mundur" atau Urungkan untuk mengembalikan). Di BTQ Iqra, tombol − dan + di bawah Halaman (1–32) menggeser satu halaman; di bawah Baris ada +2, +4 (maksimal 8) dan Selesai (baris 1–8). Untuk menurunkan baris, pilih dari dropdown.</p>
   <p><b>Pindah surat cepat</b> – di Setoran Tahfidz, tombol − surat dan + surat di bawah pilihan Surat berpindah ke surat sebelumnya/berikutnya dalam juz yang dipilih (ayat dan Selesai dikosongkan).</p>
   <p><b>Tahap di Setoran</b> – pada Setoran Tahfidz buka Lainnya lalu pilih "Per tahap" untuk mencatat Tahap I–V (centang Selesai bila tuntas; nilai tahap opsional, masuk ke Input Nilai › Tahapan Juz 30). Posisi tahap tampil di Rekap, mis. "Tahap 4 (belum selesai)".</p>
@@ -1122,6 +1131,7 @@ function bindSiswa(){bindRekap();bindKlp();$('#add').onclick=()=>form();
   const mnu=$('#mnu'),mb=$('#mnuB'),tutup=()=>{mnu.hidden=true;mb.setAttribute('aria-expanded','false')};
   mb.onclick=()=>{const buka=mnu.hidden;mnu.hidden=!buka;mb.setAttribute('aria-expanded',String(buka))};
   $('#imp').onclick=()=>{tutup();$('#impIn').click()};$('#exp').onclick=()=>{tutup();eksporXl()};$('#impIn').onchange=impor;
+  $('#dup').onclick=()=>{tutup();gdDialog()};{const gb=$('#gdBan');if(gb)gb.onclick=gdDialog}
   {const rk=$('#impRk'),f=rk.onclick;rk.onclick=e=>{tutup();f(e)}}
   document.querySelectorAll('.sw[data-r]').forEach(r=>{r.onclick=()=>detail(r.dataset.r);r.onkeydown=e=>{const k=e.key;
     if(k==='Enter'||k===' '){e.preventDefault();detail(r.dataset.r)}
@@ -2819,6 +2829,63 @@ function tsmBind(){const V=$('#view');V.ontouchstart=V.ontouchend=null;
     if(t.id==='tsmP'){TSM.peng=t.value;try{localStorage.setItem('btqTasmiPeng',t.value)}catch(x){}const s=tsmSis(),r=tsmRec(s,TSM.juz);if(r){r.p=t.value;sv(s)}}};
   V.onkeydown=e=>{if(aktif()&&e.key==='Enter'&&e.target.id==='tsmP'){e.preventDefault();e.target.blur()}}}
 
+/* ===== v1.103 GABUNGKAN SISWA GANDA (nama sama atau NIS/NISN sama dalam satu kelas).
+   Satu siswa jadi "utama" (yang datanya paling banyak); data siswa ganda DITAMBAHKAN ke utama, tidak ada yang dibuang:
+   - field kosong di utama diisi dari ganda (rekursif: surat, nj, rj, aspek, tahap, uj, tasmi, catat, kel, pc...);
+   - setoran digabung (unik per id), catatan tidak setor (alasan) digabung (unik per tanggal+jenis);
+   - bila dua-duanya berisi nilai berbeda, nilai utama dipakai dan perbedaannya dilaporkan.
+   Pengaman: konfirmasi, cadangan kv 'cadanganGabungSiswa', salinan ke sampah server (Cloud.sampah), tombol Urungkan.
+   Tanpa perubahan skema DB; bagian terlindungi tidak disentuh. ===== */
+const GD_ID=['id','no','kelas','nama','nis','nisn'],GD_LIST={setoran:e=>e&&e.id!=null?'i'+e.id:'j'+JSON.stringify(e),alasan:e=>e&&e.tgl?'t'+e.tgl+'|'+e.j:'j'+JSON.stringify(e)};
+const gdKos=v=>v==null||v===''||(Array.isArray(v)?v.every(gdKos):typeof v==='object'?Object.keys(v).every(k=>gdKos(v[k])):false);
+const gdKlon=v=>v===undefined?v:JSON.parse(JSON.stringify(v));
+const gdKunci=n=>String(n||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
+/* banyaknya isian (setoran dihitung lebih berat) untuk memilih siswa utama dan menandai "kosong" */
+function gdSkor(s){let n=0;const hit=(v,k)=>{if(k==='kel'){if(v&&(+v.t||+v.b))n++;return}if(gdKos(v))return;if(Array.isArray(v)||typeof v==='object'){for(const x in v)hit(v[x]);return}n++};
+  for(const k in s){if(GD_ID.includes(k))continue;if(k==='setoran'){n+=10*(s.setoran||[]).length;continue}hit(s[k],k)}return n}
+/* kelompok siswa ganda per kelas (union-find atas nama yang dinormalkan, NIS, NISN) */
+function gdCari(){const G=[],per={};S.siswa.forEach(s=>{if(klsSis(s.kelas))(per[s.kelas]||(per[s.kelas]=[])).push(s)});
+  for(const k of Object.keys(per).sort((a,b)=>(b===S.set.kelasAktif)-(a===S.set.kelasAktif)||a.localeCompare(b))){const L=per[k],p=L.map((_,i)=>i),f=i=>p[i]===i?i:(p[i]=f(p[i]));
+    const by={};L.forEach((s,i)=>{[['n',gdKunci(s.nama)],['s',String(s.nis||'').trim()],['t',String(s.nisn||'').trim()]].forEach(([t,v])=>{if(!v)return;const key=t+v;if(by[key]!==undefined)p[f(i)]=f(by[key]);else by[key]=i})});
+    const g={};L.forEach((s,i)=>(g[f(i)]||(g[f(i)]=[])).push(s));
+    Object.values(g).filter(x=>x.length>1).forEach(x=>{x.sort((a,b)=>gdSkor(b)-gdSkor(a)||(b.nis?1:0)-(a.nis?1:0)||String(a.id).localeCompare(String(b.id)));G.push({kelas:k,L:x})})}
+  return G}
+/* isi a dari b tanpa membuang apa pun; konflik dicatat di kf */
+function gdIsi(a,b,path,kf){if(gdKos(b))return a;if(gdKos(a)&&!(path==='kel'))return gdKlon(b);
+  if(GD_LIST[path]&&Array.isArray(a)&&Array.isArray(b)){const key=GD_LIST[path],o=a.slice(),ada=new Set(a.map(key));b.forEach(x=>{const q=key(x);if(!ada.has(q)){o.push(gdKlon(x));ada.add(q)}});return o}
+  if(Array.isArray(a)&&Array.isArray(b)){const o=[];for(let i=0;i<Math.max(a.length,b.length);i++)o[i]=gdIsi(a[i],b[i],path+'.'+(i+1),kf);for(let i=0;i<o.length;i++)if(o[i]===undefined)o[i]='';return o}
+  if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const o={...a};for(const k in b){if(path==='kel'){if(!+o[k]&&+b[k])o[k]=b[k];else if(+o[k]&&+b[k]&&+o[k]!==+b[k])kf.push('kel.'+k);continue}o[k]=gdIsi(a[k],b[k],path?path+'.'+k:k,kf)}return o}
+  if(JSON.stringify(a)!==JSON.stringify(b))kf.push(path);return a}
+function gdGabung(P,D){const kf=[];
+  for(const k in D){if(k==='id'||k==='no'||k==='kelas'||k==='nama')continue;P[k]=gdIsi(P[k],D[k],k,kf)}
+  if(P.setoran)P.setoran.sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.t||0)-(b.t||0));
+  ['tahfidz','btq'].forEach(j=>{if((D.setoran||[]).some(e=>e.j===j))try{if(P.pcTah&&P.pcBTQ)applyPc(P,j)}catch(_){}});
+  return kf}
+async function gdJalankan(G){if(!G.length)return;const pas=G.length,nh=G.reduce((a,g)=>a+g.L.length-1,0);
+  const ns=G.reduce((a,g)=>a+g.L.slice(1).reduce((b,s)=>b+(s.setoran||[]).length,0),0);
+  if(!confirm(`Gabungkan ${pas} nama ganda?\n\n${nh} data siswa ganda digabung ke siswa utamanya (${ns} setoran ikut dipindah). Nilai yang kosong di siswa utama diisi dari data ganda; tidak ada setoran atau nilai yang dibuang.`+(nh>=5||ns>=30?'\n\nBila sinkron antar guru aktif, perangkat guru lain mungkin menampilkan PERINGATAN KEAMANAN DATA: itu karena penggabungan ini; pilih menerapkan perubahan.':'')+'\n\nCadangan otomatis dibuat dan bisa diurungkan.'))return;
+  const semua=G.flatMap(g=>g.L),asli=gdKlon(semua);
+  try{await DB.set('cadanganGabungSiswa',{tgl:new Date().toISOString(),siswa:asli})}catch(_){return toast('Cadangan gagal dibuat; penggabungan dibatalkan.')}
+  try{Cloud.sampah('siswa ganda sebelum digabung',asli)}catch(_){}
+  const lap=[],buang=new Set();
+  G.forEach(g=>{const [P,...R]=g.L;P.nama=g.L.map(s=>s.nama).find(n=>n===nm(n))||nm(P.nama);R.forEach(D=>{const kf=gdGabung(P,D);buang.add(D.id);if(kf.length)lap.push(`${P.nama} (${g.kelas}): ${[...new Set(kf.map(x=>x.split('.').slice(0,2).join('.')))].slice(0,6).join(', ')}`)})});
+  S.siswa=S.siswa.filter(s=>!buang.has(s.id));buang.forEach(id=>S.sel.delete(id));S.in.i=0;S.rp=0;if(typeof ST!=='undefined')ST.i=0;
+  persist();render();
+  if(lap.length)alert('Penggabungan selesai.\n\nNilai berikut berisi beda di kedua data; yang dipakai nilai siswa utama (data ganda tersimpan di cadangan, bisa diurungkan):\n\n'+lap.join('\n'));
+  toast(`${nh} data siswa ganda digabung.`,()=>{const ids=new Set(asli.map(s=>s.id));S.siswa=S.siswa.filter(s=>!ids.has(s.id)).concat(gdKlon(asli));persist();render();toast('Penggabungan diurungkan.')})}
+function gdDialog(){const G=gdCari();if(!G.length)return toast('Tidak ada nama siswa ganda.');
+  const ringkas=s=>{const st=(s.setoran||[]).length,sk=gdSkor(s)-10*st;return sk||st?`${st} setoran, ${sk} isian nilai`:'<b class="gdKos">kosong</b>'};
+  const d=document.createElement('dialog');
+  d.innerHTML=`<form method="dialog" class="dlg gdDlg"><h3>Gabungkan siswa ganda</h3>
+  <p class="mut">Nama sama (atau NIS/NISN sama) dalam satu kelas. Data ganda digabung ke siswa <b>utama</b> (yang datanya paling banyak); setoran dan nilai tidak ada yang dibuang. Data ganda yang kosong cukup dihapus.</p>
+  <div class="gdL">${G.map((g,i)=>`<label class="gdG"><input type="checkbox" data-g="${i}" checked><span><b>${esc(g.L[0].nama)}</b> <span class="mut">Kelas ${esc(g.kelas)} · ${g.L.length} data</span>
+  ${g.L.map((s,j)=>`<small>${j?'↳ digabung':'★ utama'}: ${esc(s.nama)}${s.nis?' · NIS '+esc(s.nis):''} · ${ringkas(s)}</small>`).join('')}</span></label>`).join('')}</div>
+  <div class="row"><button class="btn" value="ok">Gabungkan yang dicentang</button><button class="btn ghost" value="x" formnovalidate>Batal</button></div></form>`;
+  const f=d.querySelector('form');
+  f.onsubmit=e=>{if(e.submitter.value!=='ok')return;const pil=[...f.querySelectorAll('[data-g]:checked')].map(x=>G[+x.dataset.g]);if(!pil.length){e.preventDefault();return toast('Centang minimal satu.')}setTimeout(()=>gdJalankan(pil),0)};
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+{const vs=VIEWS.siswa;VIEWS.siswa=function(){const h=vs.apply(this,arguments);let n=0;try{n=gdCari().filter(g=>g.kelas===S.set.kelasAktif).length}catch(_){}
+  return n?`<div class="gdBan">⚠ Ada ${n} nama siswa ganda di kelas ini. <button class="sm" id="gdBan">Periksa &amp; gabungkan</button></div>`+h:h}}
 /* ===== EKSPOR LEGER (format sama dengan sheet 'ledger 30', bisa diimpor ulang) ===== */
 const ALAB=['Tajwid','Makhroj','Murojaah','Kelancaran','Tajwid','Makhroj','Menulis','Membaca'];
 async function ekspor(){if(!S.ks.length)return toast('Belum ada siswa untuk diekspor.');
@@ -3514,6 +3581,7 @@ open('aplikasi-btq-tahfidz-final.html','w',encoding='utf-8').write(t)
 <script type="text/plain" id="proyek-handoff">
 # HANDOFF — sesi 47
 ## Ringkas
+- Catatan sesi 57: v1.103 Gabungkan siswa ganda (menu Siswa ⋯ › Gabungkan siswa ganda…, dan banner .gdBan di atas halaman Siswa bila kelas aktif punya nama ganda; wrapper VIEWS.siswa, tombol #dup/#gdBan di bindSiswa). Kelompok ganda = union-find per kelas atas gdKunci(nama) (huruf besar, tanpa tanda baca/spasi ganda), NIS, NISN. Utama = gdSkor terbesar (setoran x10 + isian). gdGabung: field kosong di utama diisi dari ganda secara rekursif; setoran unik per id, alasan unik per tgl+j; array lain per posisi (tahap, tasmi S); kel 0 = kosong; konflik = nilai utama dipakai, dilaporkan lewat alert. Nama hasil = nama yang sudah baku (nm). Pengaman: confirm, kv cadanganGabungSiswa, Cloud.sampah, Urungkan. Bila >=5 siswa atau >=30 setoran dipindah, perangkat lain bisa memunculkan peringatan guardHapus (disebut di confirm). Kode: blok /* ===== v1.103 sebelum EKSPOR LEGER; CSS <style id="v1103">. Tanpa perubahan skema DB; bagian terlindungi tidak disentuh (sidik jari sebelum = sesudah). Diuji Chromium 390 px (3 data satu nama: gabung, konflik, Urungkan).
 - Catatan sesi 56: v1.102 Penilaian Tasmi (Input Nilai › tab ketiga Tasmi, di samping Nilai per juz dan Ujian Tahfidz). Port dari berkas mandiri DOC-20261001-WA0016 (Penilaian Tasmi): nilai Tajwid 1–25, Makhroj 1–25, Kelancaran 25–50 per surah/bagian untuk Juz 1, 2, 3, 27, 28, 29, 30 (awal = nilai penuh, dikurangi lewat tombol −/+), penguji, hari/tanggal, nilai total = rata-rata jumlah, grade A–D (Mumtaz/Jayyid Jiddan/Jayyid/Maqbul). Data: s.tasmi[juz]={p,t,S:[{t,m,k}],u}, dibuat saat tombol − atau + pertama diketuk (tanpa ketukan = belum dinilai). Tanpa perubahan skema IndexedDB; ikut cadangan JSON dan sinkron Firebase (blob core siswa). Kode: blok '/* ===== v1.102' sebelum EKSPOR LEGER (TSM_J, TSM_C, TSM, tsmIsi, tsmBind, tsmMeta, tsmKartu, tsmWord, tsmRekapHTML); CSS <style id="v1102"> setelah v184; wrapper viewNilai/bindNilai (tg, S.in.ts) dan ujBind diubah di tempat. Export Word = dokumen yang sama dengan aplikasi mandiri (tabel surah, total, catatan predikat, tanda tangan penguji) lewat xlZip (tanpa JSZip); judul dokumen tetap 'TASMI JUZ 1, 2, 26, 28, 29 dan 30' persis berkas asal (daftar juz di aplikasi: 1, 2, 3, 27, 28, 29, 30, jadi ada selisih 26 vs 3/27: tanya pengguna). Tahun pelajaran dokumen = S.set.tp. BELUM: ekspor Excel leger dan rapor tidak memuat nilai Tasmi; belum ada ekspor Word massal satu kelas. Bagian terlindungi tidak disentuh.
 - Catatan sesi 55: v1.98 Pengaman data banyak guru (di Cloud IIFE: guardHapus/tanyaHapus = rem darurat penghapusan massal dari server, cadangHarian/sampah/daftar/pulihkan ke jalur Firebase terpisah btq-cadangan; kartu UI 'Cadangan & sampah di server' sebelum MULAI; hapus(), kelasHapus(), restore() membuat salinan pengaman; SNAP_MAX 3->7). Tanpa perubahan skema IndexedDB. Bagian terlindungi tidak disentuh (hash RP/rval pada HEAD sudah berbeda dari baku sebelum sesi ini; sesi ini hanya memastikan hash sebelum = sesudah). Rules Firebase yang disarankan: docs/firebase-rules.json (dipasang pengguna di Firebase Console). Rencana: docs/RENCANA-DATA-AMAN.md.
 - Catatan sesi 54: v1.94 Ujian Tahfidz bisa per kelompok. Input Nilai › Ujian Tahfidz dapat disaring per kelompok Tahfidz (Semua / Kelompok 1 / Kelompok 2 / Belum; S.in.ukg, ujDaftar, ujIsiHTML, klpSeg('ujkg')). Pilihan Semua menampilkan nama dikelompokkan dengan judul tiap kelompok; ringkasan 'Lengkap X dari Y' ikut kelompok. Data dan rapor tidak berubah; bagian terlindungi tidak disentuh.
