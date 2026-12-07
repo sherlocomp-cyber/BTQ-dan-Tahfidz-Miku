@@ -907,7 +907,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.104';
+const VERSI='v1.105';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -1104,7 +1104,9 @@ function urutAZ(){ksBuat();const ac=[S.ks[S.rp],S.ks[S.in.i],typeof ST!=='undefi
 function cek(d,id){if(!d.nama)return'Nama wajib diisi.';
   if(d.nis&&!/^\d{6}$/.test(d.nis))return'NIS harus 6 angka.';
   if(d.nisn&&!/^\d{9,10}$/.test(d.nisn))return'NISN harus 9–10 angka.';
-  if(S.ks.some(s=>s.id!==id&&s.nama===d.nama))return'Nama sudah ada di daftar.';return''}
+  if(S.ks.some(s=>s.id!==id&&gdKunci(s.nama)===gdKunci(d.nama)))return'Nama sudah ada di daftar.';
+  if(d.nis&&S.ks.some(s=>s.id!==id&&String(s.nis||'').trim()===d.nis))return'NIS sudah dipakai siswa lain di kelas ini.';
+  if(d.nisn&&S.ks.some(s=>s.id!==id&&String(s.nisn||'').trim()===d.nisn))return'NISN sudah dipakai siswa lain di kelas ini.';return''}
 function form(id){const s=S.ks.find(x=>x.id===id)||{nama:'',nis:'',nisn:''};const d=document.createElement('dialog');
   d.innerHTML=`<form method="dialog" class="dlg"><h3>${id?'Ubah':'Tambah'} siswa</h3>
   <label>Nama<input type="text" name="nama" value="${esc(s.nama)}" autocomplete="off"></label>
@@ -1124,7 +1126,7 @@ function hapus(id){const i=S.siswa.findIndex(x=>x.id===id);if(i<0)return;
 function tempel(){const ok=[];let skip=0;
   $('#bulk').value.split(/\r?\n/).forEach(l=>{if(!l.trim())return;const c=l.split('\t').map(x=>x.trim());
     const d={nama:nm(c.find(x=>/[A-Za-z]/.test(x))),nis:c.find(x=>/^\d{6}$/.test(x))||'',nisn:c.find(x=>/^\d{9,10}$/.test(x))||''};
-    if(cek(d,0)||ok.some(x=>x.nama===d.nama))return skip++;ok.push(d);S.siswa.push(Object.assign(blank(),d))});
+    if(cek(d,0)||ok.some(x=>gdKunci(x.nama)===gdKunci(d.nama)||(d.nis&&x.nis===d.nis)||(d.nisn&&x.nisn===d.nisn)))return skip++;ok.push(d);S.siswa.push(Object.assign(blank(),d))});
   if(!ok.length)return toast(skip?'Tidak ada nama baru (kosong atau sudah ada).':'Tempel daftar nama dulu.');
   persist();render();toast(`${ok.length} siswa ditambahkan${skip?`, ${skip} baris dilewati`:''}.`)}
 function bindSiswa(){bindRekap();bindKlp();$('#add').onclick=()=>form();
@@ -1263,10 +1265,11 @@ function klIsi(s,x){let n=0;
     ['pcBTQ','pcTah'].forEach(f=>{const b=w[f],a=r[f];if(b&&(b.raw||b.status)&&!(a.raw||a.status)){Object.assign(a,{status:b.status||'',pos:b.pos||'',raw:b.raw||''});n++}});
     (w.tahap||[]).forEach((v,i)=>{if(v&&!r.tahap[i]){r.tahap[i]=v;n++}})});
   if(x.kelasLama&&!s.kelasLama)s.kelasLama=x.kelasLama;return n}
-function klRencana(d,siswa){const idx=new Map();siswa.forEach(s=>idx.set(nm(s.nama),s));
+const klKunci=n=>gdKunci(nm(n)); /* v1.105: kunci pencocokan nama impor = kunci detektor ganda (titik, tanda hubung, aksen diabaikan) */
+function klRencana(d,siswa){const idx=new Map();siswa.forEach(s=>idx.set(klKunci(s.nama),s));
   const baru=[],ada=[],lewat=[];
   (d.siswa||[]).forEach(x=>{if(!x||!nm(x.nama)||!(klsOk(x.kelas)||x.kelas==='LULUS')){lewat.push(x);return}
-    const k=nm(x.nama),s=idx.get(k);if(s)ada.push([s,x]);else{baru.push(x);idx.set(k,{nama:k})}});
+    const k=klKunci(x.nama),s=idx.get(k);if(s)ada.push([s,x]);else{baru.push(x);idx.set(k,{nama:k})}});
   return {baru,ada,lewat}}
 async function klImpor(e){const f=e.target.files[0];e.target.value='';if(!f)return;let d;
   try{d=JSON.parse(await f.text());if(d.app!=='btq-tahfidz-kelas-lama'||!Array.isArray(d.siswa))throw 0}catch(_){return toast('File bukan data kelas lama BTQ–Tahfidz (.json).')}
@@ -1277,10 +1280,10 @@ async function klProses(d,nmFile,info){
   const rin=Object.keys(per).sort().map(k=>'• '+k+': '+per[k]+' siswa baru').join('\n');
   if(!confirm(`Impor data kelas lama dari "${nmFile}"?\n\n${rin||'• tidak ada siswa baru'}\n• ${R.ada.length} siswa sudah ada di aplikasi: tidak dipindah, hanya melengkapi isian yang masih kosong (NIS, NISN, nilai Juz 30, nilai surat Juz 29–27 dan paket Juz 26-1-2, aspek, pencapaian).${info?'\n\n'+info:''}\n\nSiswa yang sudah ada tidak dihapus atau ditimpa. Cadangan otomatis dibuat dulu.`))return;
   try{await DB.set('cadanganSebelumImporKelasLama',{tgl:new Date().toISOString(),siswa:klsKlon(S.siswa)})}catch(_){return toast('Cadangan gagal dibuat; impor dibatalkan.')}
-  const idx=new Map();S.siswa.forEach(s=>idx.set(nm(s.nama),s));let nb=0,nl=0,ni=0;
-  (d.siswa||[]).forEach(x=>{if(!x||!nm(x.nama)||!(klsOk(x.kelas)||x.kelas==='LULUS'))return;const k=nm(x.nama);let s=idx.get(k);
+  const idx=new Map();S.siswa.forEach(s=>idx.set(klKunci(s.nama),s));let nb=0,nl=0,ni=0;
+  (d.siswa||[]).forEach(x=>{if(!x||!nm(x.nama)||!(klsOk(x.kelas)||x.kelas==='LULUS'))return;const k=klKunci(x.nama);let s=idx.get(k);
     if(s){ni+=klIsi(s,x)?1:0;return}
-    s=Object.assign(blank(),{kelas:x.kelas,nama:k});if(x.kelas==='LULUS')s.lulus=x.lulus||d.tahunLama||'';klIsi(s,x);S.siswa.push(s);idx.set(k,s);x.kelas==='LULUS'?nl++:nb++});
+    s=Object.assign(blank(),{kelas:x.kelas,nama:nm(x.nama)});if(x.kelas==='LULUS')s.lulus=x.lulus||d.tahunLama||'';klIsi(s,x);S.siswa.push(s);idx.set(k,s);x.kelas==='LULUS'?nl++:nb++});
   migrasi();persist();render();toast(`Diimpor: ${nb} siswa kelas, ${nl} alumni; ${ni} siswa lama dilengkapi.`)}
 /* ===== v1.82: IMPOR TEMPLATE LEGER KELAS LAMA (.xlsx). Template dibuat di luar aplikasi: baris 4 tersembunyi memuat kunci kolom (surat.N, aspek.k, pcTah.status, tahap.N, nj.juz.surat, rj.juz.aspek.k, rj.juz.tahap.N); baris data = kolom NO berisi angka. Hasilnya disusun menjadi data yang sama dengan file .json kelas lama lalu diproses klProses (cadangan otomatis, tidak menimpa, aman diulang). Nilai di luar daftar dilewati dan dilaporkan. ===== */
 const KL_N=['A','A-','B','C','-'],KL_A=['MUMTAZ','JAYYID JIDDAN','JAYYID','MAQBUL'],KL_P={TERCAPAI:'Tercapai',MELAMPAUI:'Melampaui',TIDAK:'Tidak'};
@@ -2884,7 +2887,19 @@ function gdNisan(){const N=S.set.gabung;if(!N||!S.siswa.length)return false;cons
       const P=S.siswa.find(s=>s.id===ke);if(!P||P===D)continue;
       gdGabung(P,D);S.siswa.splice(S.siswa.indexOf(D),1);try{S.sel.delete(D.id)}catch(_){}ada=ubah=true}
     if(!ada)break}
+  try{if(gdNisanNama())ubah=true}catch(_){}
   if(ubah){try{urutAZ()}catch(_){}try{S.in.i=0;S.rp=0}catch(_){}}
+  return ubah}
+/* v1.105: siswa ganda dengan ID BARU (hasil impor, input di perangkat lain) tidak dikenali lewat id. Catatan gabung menyimpan nama+kelas;
+   bila di kelas itu muncul lagi kelompok siswa ganda yang namanya sama dengan catatan, digabung otomatis (gdGabung, tanpa data hilang)
+   dan dicatat juga dengan id barunya. */
+function gdNisanNama(){const N=S.set.gabung;if(!N)return false;const kn=new Set();
+  for(const k in N){const n=N[k];if(n&&n.nama&&n.kelas)kn.add(n.kelas+'|'+gdKunci(n.nama))}
+  if(!kn.size)return false;let ubah=false;
+  for(const g of gdCari()){if(!g.L.some(s=>kn.has(s.kelas+'|'+gdKunci(s.nama))))continue;
+    const [P,...R]=g.L;
+    R.forEach(D=>{gdGabung(P,D);S.siswa.splice(S.siswa.indexOf(D),1);try{S.sel.delete(D.id)}catch(_){}
+      N[String(D.id).replace(/[.$#\[\]\/\s]/g,'_')]={ke:P.id,t:Date.now(),nama:P.nama,kelas:g.kelas};ubah=true})}
   return ubah}
 function gdDialog(){const G=gdCari();if(!G.length)return toast('Tidak ada nama siswa ganda.');
   const ringkas=s=>{const st=(s.setoran||[]).length,sk=gdSkor(s)-10*st;return sk||st?`${st} setoran, ${sk} isian nilai`:'<b class="gdKos">kosong</b>'};
@@ -2986,11 +3001,11 @@ function impRekap(db,asal){
   if(ids.length>1){const v=(prompt('Impor kelas apa? Pilihan: '+ids.join(', '),kid)||'').trim().toUpperCase();kid=ids.find(x=>x.toUpperCase()===v);if(!kid)return toast('Kelas tidak dikenali.')}
   const kl=db.kelasList.find(k=>String(k.id)===kid),T=(db.tahfidz||[]).filter(r=>r.kelasId===kid),B=(db.btq||[]).filter(r=>r.kelasId===kid);
   const names=[...(kl.siswa||[]).map(x=>x.nama),...((db.tahfidzSiswa||{})[kid]||[]),...((db.btqSiswa||{})[kid]||[]),...T.map(r=>r.siswa),...B.map(r=>r.siswa)].map(nm).filter(Boolean);
-  const baru=[...new Set(names)].filter(n=>!S.ks.some(s=>s.nama===n));
+  const baru=[...new Map(names.map(n=>[gdKunci(n),n])).values()].filter(n=>!S.ks.some(s=>gdKunci(s.nama)===gdKunci(n)));
   if(!confirm(`Impor kelas ${kid} dari ${asal}?\n• ${baru.length} siswa baru\n• ${T.length} setoran tahfidz\n• ${B.length} setoran BTQ\nData yang sudah ada tidak dihapus; setoran yang sama dilewati.\n• Kelompok tahfidz/BTQ diisi dari daftar siswa Rekap Nilai (daftar itu = kelompok 1, sisanya kelompok 2), hanya untuk siswa yang belum punya kelompok.`))return;
   baru.forEach(n=>S.siswa.push(Object.assign(blank(),{nama:n})));
   let nt=0,nb=0,nh=0;
-  [[T,'tahfidz'],[B,'btq']].forEach(([A,j])=>A.forEach((r,k)=>{const s=S.ks.find(x=>x.nama===nm(r.siswa));if(!s)return;
+  [[T,'tahfidz'],[B,'btq']].forEach(([A,j])=>A.forEach((r,k)=>{const s=S.ks.find(x=>gdKunci(x.nama)===gdKunci(r.siswa));if(!s)return;
     const e=konvRekap(r,j,k);s.setoran||(s.setoran=[]);
     {const dp=s.setoran.find(x=>x.j===j&&x.tgl===e.tgl&&x.pos===e.pos&&x.ket===e.ket);if(dp){if(e.harus&&!dp.harus){dp.harus=true;nh++}return}}
     s.setoran.push(e);j==='tahfidz'?nt++:nb++}));
@@ -3079,7 +3094,12 @@ const Cloud=(()=>{
   function guardHapus(L,ps){
     const c=[],o=[];let nl=0,no=0;const gb=new Set(Object.keys(S.set.gabung||{}).map(kunci));for(const p in M){const q=/^gabung\/(.+)$/.exec(p);if(q)gb.add(q[1])}
     for(const p in L){if(/\/core$/.test(p))nl++;else if(/\/setoran\//.test(p))no++}
-    for(const p of ps){const b=base[p];if(b===undefined||M[p]!==undefined||L[p]!==b)continue;{const q=/^siswa\/([^/]+)\//.exec(p);if(q&&gb.has(q[1]))continue}
+    /* v1.105: penggabungan siswa ganda BUKAN penghapusan. Siswa yang hilang dari server tetapi masih punya kembaran (kelas sama, nama/NIS/NISN sama)
+       yang masih ada di server dianggap hasil penggabungan: tidak ditahan, tidak ditanyakan. Tidak bergantung pada catatan gabung yang bisa terlambat tiba. */
+    const kmb={},kembar=k=>{if(k in kmb)return kmb[k];let D;try{D=JSON.parse(base['siswa/'+k+'/core'])}catch(_){return kmb[k]=false}
+      const nk=gdKunci(D.nama),nis=String(D.nis||'').trim(),nisn=String(D.nisn||'').trim();
+      return kmb[k]=!!D&&S.siswa.some(X=>kunci(X.id)!==k&&X.kelas===D.kelas&&M['siswa/'+kunci(X.id)+'/core']!==undefined&&((nk&&gdKunci(X.nama)===nk)||(nis&&String(X.nis||'').trim()===nis)||(nisn&&String(X.nisn||'').trim()===nisn)))};
+    for(const p of ps){const b=base[p];if(b===undefined||M[p]!==undefined||L[p]!==b)continue;{const q=/^siswa\/([^/]+)\//.exec(p);if(q&&(gb.has(q[1])||kembar(q[1])))continue}
       if(/^siswa\/[^/]+\/core$/.test(p))c.push(p);else if(/^siswa\/[^/]+\/setoran\//.test(p))o.push(p)}
     const massal=c.length>=5||(nl>=3&&c.length>=nl)||o.length>=Math.max(30,Math.ceil(no*.3));
     if(!tahan&&!massal)return null;
@@ -3099,7 +3119,7 @@ const Cloud=(()=>{
         if(m){const s=S.siswa.find(x=>kunci(x.id)===m[1]);if(s){ns++;ada.push(s);kl[s.kelas]=(kl[s.kelas]||0)+1}}
         else if(/^siswa\/[^/]+\/setoran\//.test(p))nset++}
       const rinci=Object.keys(kl).sort().map(k=>k+': '+kl[k]+' siswa').join(', ')||'tidak ada siswa utuh';
-      let simpan=confirm('PERINGATAN KEAMANAN DATA\n\nServer meminta perangkat ini MENGHAPUS '+ns+' siswa dan '+nset+' setoran sekaligus ('+rinci+').\n\nBila ini DISENGAJA (mis. guru menjalankan "Hapus semua siswa" satu kelas), tekan Batal lalu konfirmasi.\nBila TIDAK disengaja, tekan OK: data di perangkat ini DIPERTAHANKAN dan dikirim kembali ke server.');
+      let simpan=confirm('PERINGATAN KEAMANAN DATA\n\nServer meminta perangkat ini MENGHAPUS '+ns+' siswa dan '+nset+' setoran sekaligus ('+rinci+').\n\nBila ini DISENGAJA (mis. guru menjalankan "Hapus semua siswa" satu kelas), tekan Batal lalu konfirmasi.\nBila TIDAK disengaja, tekan OK: data di perangkat ini DIPERTAHANKAN dan dikirim kembali ke server (jika yang dihapus adalah siswa ganda hasil penggabungan, siswa ganda itu akan muncul lagi di semua perangkat).');
       if(!simpan)simpan=!confirm('Yakin menerapkan penghapusan '+ns+' siswa dan '+nset+' setoran di perangkat ini? Salinan cadangan dibuat dulu dan bisa dipulihkan.');
       if(simpan){tahan=null;kotor=true;try{toast('Data di perangkat ini dipertahankan dan dikirim kembali ke server.')}catch(_){}touch();return}
       await cadangKv('cadanganSebelumHapusServer');
@@ -3159,7 +3179,7 @@ const Cloud=(()=>{
   async function dorong(){const g=gen;if(!ready||busy)return;if(typeof navigator!=='undefined'&&navigator.onLine===false){st='offline';tampil();return}
     busy=true;kotor=false;tampil();let lagi=false;
     try{let u=false;try{u=rekon()}catch(_){}if(u){simpanLokal();segarUI()}
-      const P=selisih(),ks=Object.keys(P);
+      const P=selisih(),ks=Object.keys(P).sort((a,b)=>(+b.startsWith('gabung/'))-(+a.startsWith('gabung/'))); /* v1.105: catatan gabung terkirim lebih dulu dari penghapusannya */
       for(let i=0;i<ks.length;){const ch={};let n=0,sz=0;while(i<ks.length&&n<300&&sz<700000){const p=ks[i++];ch[p]=P[p];n++;sz+=(P[p]?P[p].length:4)+p.length}
         const r=await fetch(BASE+'.json?print=silent',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(ch)});
         if(g!==gen)return;
@@ -3596,6 +3616,7 @@ open('aplikasi-btq-tahfidz-final.html','w',encoding='utf-8').write(t)
 <script type="text/plain" id="proyek-handoff">
 # HANDOFF — sesi 47
 ## Ringkas
+- Catatan sesi 59: v1.105 Siswa ganda muncul lagi + dialog 'penghapusan N siswa' di semua perangkat setelah penggabungan. Akar masalah: (1) guardHapus menganggap penghapusan massal data ganda hasil gabung sebagai kecelakaan bila catatan gabung belum/tidak tiba (perangkat lama), dan tombol OK di dialog pertama MENGIRIM BALIK siswa ganda; (2) gdNisan hanya mengenali id lama, sedangkan impor/input memakai pencocokan nama nm() yang lebih ketat daripada gdKunci, sehingga siswa ganda ber-id baru lolos. Perbaikan: guardHapus melewati siswa yang masih punya kembaran (kelas sama, nama/NIS/NISN sama) di server; gdNisanNama() menggabung ulang kelompok ganda yang namanya tercatat di S.set.gabung (nama+kelas); impor kelas lama, impor Rekap, tempel, dan cek() memakai gdKunci (+ NIS/NISN kembar ditolak); dorong() mengirim gabung/ lebih dulu; teks dialog diperjelas. Perangkat versi lama tidak terbantu kode ini: muat ulang/perbarui APK semua guru.
 - Catatan sesi 58: v1.104 Perbaikan: siswa yang sudah digabung muncul lagi (dikirim balik perangkat lain yang belum tahu / pilihan "pertahankan" di rem darurat / pulihkan). Kini tiap penggabungan dicatat di S.set.gabung[kunci(idGanda)]={ke,t,nama,kelas}, tersinkron lewat jalur server gabung/<id> (lokal(), isi(), rekon; setOut membuang gabung dari blob set). gdNisan() menggabung ulang otomatis (gdGabung, tanpa data hilang; rantai ke→ke diikuti) dipanggil di akhir rekon, setelah pulihkan, dan saat aplikasi dibuka; penghapusannya ikut terkirim lewat selisih(). guardHapus mengabaikan jalur siswa yang tercatat di gabung (bukan penghapusan massal). Urungkan mengembalikan S.set.gabung. Diuji: gabung → data ganda dikirim balik dengan setoran baru → otomatis digabung; perangkat baru dengan server berisi data ganda + catatan → digabung, PATCH null untuk data ganda, setoran baru pindah ke siswa utama.
 - Catatan sesi 57: v1.103 Gabungkan siswa ganda (menu Siswa ⋯ › Gabungkan siswa ganda…, dan banner .gdBan di atas halaman Siswa bila kelas aktif punya nama ganda; wrapper VIEWS.siswa, tombol #dup/#gdBan di bindSiswa). Kelompok ganda = union-find per kelas atas gdKunci(nama) (huruf besar, tanpa tanda baca/spasi ganda), NIS, NISN. Utama = gdSkor terbesar (setoran x10 + isian). gdGabung: field kosong di utama diisi dari ganda secara rekursif; setoran unik per id, alasan unik per tgl+j; array lain per posisi (tahap, tasmi S); kel 0 = kosong; konflik = nilai utama dipakai, dilaporkan lewat alert. Nama hasil = nama yang sudah baku (nm). Pengaman: confirm, kv cadanganGabungSiswa, Cloud.sampah, Urungkan. Bila >=5 siswa atau >=30 setoran dipindah, perangkat lain bisa memunculkan peringatan guardHapus (disebut di confirm). Kode: blok /* ===== v1.103 sebelum EKSPOR LEGER; CSS <style id="v1103">. Tanpa perubahan skema DB; bagian terlindungi tidak disentuh (sidik jari sebelum = sesudah). Diuji Chromium 390 px (3 data satu nama: gabung, konflik, Urungkan).
 - Catatan sesi 56: v1.102 Penilaian Tasmi (Input Nilai › tab ketiga Tasmi, di samping Nilai per juz dan Ujian Tahfidz). Port dari berkas mandiri DOC-20261001-WA0016 (Penilaian Tasmi): nilai Tajwid 1–25, Makhroj 1–25, Kelancaran 25–50 per surah/bagian untuk Juz 1, 2, 3, 27, 28, 29, 30 (awal = nilai penuh, dikurangi lewat tombol −/+), penguji, hari/tanggal, nilai total = rata-rata jumlah, grade A–D (Mumtaz/Jayyid Jiddan/Jayyid/Maqbul). Data: s.tasmi[juz]={p,t,S:[{t,m,k}],u}, dibuat saat tombol − atau + pertama diketuk (tanpa ketukan = belum dinilai). Tanpa perubahan skema IndexedDB; ikut cadangan JSON dan sinkron Firebase (blob core siswa). Kode: blok '/* ===== v1.102' sebelum EKSPOR LEGER (TSM_J, TSM_C, TSM, tsmIsi, tsmBind, tsmMeta, tsmKartu, tsmWord, tsmRekapHTML); CSS <style id="v1102"> setelah v184; wrapper viewNilai/bindNilai (tg, S.in.ts) dan ujBind diubah di tempat. Export Word = dokumen yang sama dengan aplikasi mandiri (tabel surah, total, catatan predikat, tanda tangan penguji) lewat xlZip (tanpa JSZip); judul dokumen tetap 'TASMI JUZ 1, 2, 26, 28, 29 dan 30' persis berkas asal (daftar juz di aplikasi: 1, 2, 3, 27, 28, 29, 30, jadi ada selisih 26 vs 3/27: tanya pengguna). Tahun pelajaran dokumen = S.set.tp. BELUM: ekspor Excel leger dan rapor tidak memuat nilai Tasmi; belum ada ekspor Word massal satu kelas. Bagian terlindungi tidak disentuh.
