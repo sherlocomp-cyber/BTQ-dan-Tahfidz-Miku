@@ -808,6 +808,12 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 .nll button b{min-width:26px;opacity:.6}.nll button span{flex:1;min-width:0}
 .nll button.on{background:var(--card2);font-weight:700}.nll .nlp{opacity:.7}.nll .nlp.ok{color:#12b5c4;opacity:1;font-weight:700}
 </style>
+<style id="v1105">
+/* v1.105 layar wajib muat ulang */
+#vmKunci{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(15,23,42,.72);backdrop-filter:blur(3px)}
+#vmKunci .vmK{max-width:420px;width:100%;background:#fff;color:#0f172a;border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:grid;gap:10px}
+#vmKunci h2{margin:0;font-size:20px}#vmKunci p{margin:0;line-height:1.5}#vmKunci .btn{justify-self:stretch;min-height:44px}
+</style>
 <style id="v1103">
 /* v1.103 gabungkan siswa ganda */
 .gdBan{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fff4d6;color:#6b4b00;border:1px solid #f0d58a;font-size:14px}
@@ -907,7 +913,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.104';
+const VERSI='v1.105';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -3210,6 +3216,26 @@ const Cloud=(()=>{
   if(typeof window!=='undefined')setInterval(()=>{if(ready)cadangHarian().catch(()=>{})},6*3600*1000);
   return {start,jeda,touch,tampil,teks,muatUlang,belum,sampah,daftar,pulihkan,cadangHarian,tertahan:()=>tahan?tahan.set.size:0,sebelumSiram:f=>pra.push(f),status:()=>st,_M:()=>M,_base:()=>base,_ready:()=>ready}
 })();
+/* ===== v1.105 WAJIB VERSI TERBARU. Server menyimpan btq/meta/versiMin = versi tertinggi yang pernah dibuka guru mana pun.
+   Perangkat yang versinya lebih rendah menampilkan layar penuh "Muat ulang" dan tidak bisa dipakai sampai dimuat ulang
+   (perubahan yang belum terkirim tetap dikirim dulu sebelum memuat ulang). Dicek saat buka, tiap 60 detik, dan saat aplikasi kembali dibuka. ===== */
+const VM_URL='https://miku-btq-tahfidz-default-rtdb.asia-southeast1.firebasedatabase.app/btq/meta/versiMin.json';
+const vmAngka=v=>String(v||'').replace(/^v/,'').split('.').map(x=>+x||0);
+const vmBanding=(a,b)=>{const x=vmAngka(a),y=vmAngka(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+let vmKunci=false;
+function vmLayar(baru){if(vmKunci)return;vmKunci=true;try{document.activeElement&&document.activeElement.blur()}catch(_){}
+  const d=document.createElement('div');d.id='vmKunci';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
+  d.innerHTML=`<div class="vmK"><h2>Aplikasi perlu dimuat ulang</h2><p>Ada versi baru (<b>${esc(baru)}</b>). Perangkat ini masih memakai <b>${esc(VERSI)}</b>, jadi tidak bisa dipakai dulu agar data semua guru tetap sama.</p><p class="mut" id="vmSt">Perubahan di perangkat ini tetap aman.</p><button class="btn" id="vmMuat">Muat ulang sekarang</button></div>`;
+  document.body.append(d);
+  d.querySelector('#vmMuat').onclick=async e=>{const b=e.currentTarget,st=d.querySelector('#vmSt');b.disabled=true;
+    try{for(let i=0;i<12&&typeof Cloud!=='undefined'&&Cloud.status()==='ok'&&Cloud.belum();i++){st.textContent='Mengirim perubahan yang belum terkirim…';Cloud.touch();await new Promise(r=>setTimeout(r,500))}}catch(_){}
+    st.textContent='Memuat versi terbaru…';const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.toString())}}
+async function vmCek(){if(vmKunci||(typeof navigator!=='undefined'&&navigator.onLine===false))return;
+  try{const r=await fetch(VM_URL,{cache:'no-store'});if(!r.ok)return;const v=await r.json();
+    if(v&&vmBanding(v,VERSI)>0)return vmLayar(v);
+    if(!v||vmBanding(VERSI,v)>0)await fetch(VM_URL,{method:'PUT',body:JSON.stringify(VERSI)})}catch(_){}}
+if(typeof window!=='undefined'&&/^https?:/.test(location.protocol)){setTimeout(vmCek,1500);setInterval(vmCek,60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')vmCek()});window.addEventListener('online',vmCek)}
 /* Kartu status di Pengaturan */
 {const sa=VIEWS.setelan;VIEWS.setelan=function(){return sa()+`<div class="card" style="margin-top:14px"><h3>Penyimpanan bersama (server)</h3><p class="mut" id="cloudInfo">${esc(Cloud.teks())}</p><p class="mut" style="margin:8px 0 10px">Semua guru memakai data yang sama dan perubahan muncul otomatis. Bila data di perangkat ini terasa tidak sama dengan guru lain, muat ulang dari server (data server tidak dihapus).</p><button class="btn" id="cloudMuat">Muat ulang dari server</button><p class="mut" style="margin:14px 0 8px" id="snapInfo">Cadangan otomatis di perangkat ini: memeriksa…</p><p class="mut" style="margin:0 0 10px">Bila ada nilai yang hilang (mis. Ujian Tahfidz), tombol ini mengisi field yang KOSONG dari cadangan otomatis di perangkat ini. Nilai yang sudah terisi tidak diubah.</p><button class="btn" id="snapPulih">Pulihkan dari cadangan otomatis</button></div>`}}
 {const bs1=bindSetelan;bindSetelan=function(){bs1();Cloud.tampil();const b=$('#cloudMuat');if(b)b.onclick=async()=>{try{ujFlush()}catch(_){}
@@ -3596,6 +3622,7 @@ open('aplikasi-btq-tahfidz-final.html','w',encoding='utf-8').write(t)
 <script type="text/plain" id="proyek-handoff">
 # HANDOFF — sesi 47
 ## Ringkas
+- Catatan sesi 58b: v1.105 Wajib versi terbaru: btq/meta/versiMin (vmCek: buka +1,5 s, tiap 60 s, visibilitychange, online). Versi lebih tinggi dari server -> PUT versi sendiri; server lebih tinggi -> vmLayar (layar penuh #vmKunci, z-index tertinggi) dengan tombol Muat ulang yang menunggu Cloud.belum() selesai lalu location.replace dengan ?v=<waktu> (lewati cache). Hanya di http(s), tidak di file://. Versi lama (<=v1.104) belum punya pemeriksaan ini sehingga tidak bisa dikunci; gdNisan (v1.104) menangani data ganda yang mereka kirim balik. Kode: blok /* ===== v1.105 sebelum "Kartu status di Pengaturan"; CSS <style id="v1105">.
 - Catatan sesi 58: v1.104 Perbaikan: siswa yang sudah digabung muncul lagi (dikirim balik perangkat lain yang belum tahu / pilihan "pertahankan" di rem darurat / pulihkan). Kini tiap penggabungan dicatat di S.set.gabung[kunci(idGanda)]={ke,t,nama,kelas}, tersinkron lewat jalur server gabung/<id> (lokal(), isi(), rekon; setOut membuang gabung dari blob set). gdNisan() menggabung ulang otomatis (gdGabung, tanpa data hilang; rantai ke→ke diikuti) dipanggil di akhir rekon, setelah pulihkan, dan saat aplikasi dibuka; penghapusannya ikut terkirim lewat selisih(). guardHapus mengabaikan jalur siswa yang tercatat di gabung (bukan penghapusan massal). Urungkan mengembalikan S.set.gabung. Diuji: gabung → data ganda dikirim balik dengan setoran baru → otomatis digabung; perangkat baru dengan server berisi data ganda + catatan → digabung, PATCH null untuk data ganda, setoran baru pindah ke siswa utama.
 - Catatan sesi 57: v1.103 Gabungkan siswa ganda (menu Siswa ⋯ › Gabungkan siswa ganda…, dan banner .gdBan di atas halaman Siswa bila kelas aktif punya nama ganda; wrapper VIEWS.siswa, tombol #dup/#gdBan di bindSiswa). Kelompok ganda = union-find per kelas atas gdKunci(nama) (huruf besar, tanpa tanda baca/spasi ganda), NIS, NISN. Utama = gdSkor terbesar (setoran x10 + isian). gdGabung: field kosong di utama diisi dari ganda secara rekursif; setoran unik per id, alasan unik per tgl+j; array lain per posisi (tahap, tasmi S); kel 0 = kosong; konflik = nilai utama dipakai, dilaporkan lewat alert. Nama hasil = nama yang sudah baku (nm). Pengaman: confirm, kv cadanganGabungSiswa, Cloud.sampah, Urungkan. Bila >=5 siswa atau >=30 setoran dipindah, perangkat lain bisa memunculkan peringatan guardHapus (disebut di confirm). Kode: blok /* ===== v1.103 sebelum EKSPOR LEGER; CSS <style id="v1103">. Tanpa perubahan skema DB; bagian terlindungi tidak disentuh (sidik jari sebelum = sesudah). Diuji Chromium 390 px (3 data satu nama: gabung, konflik, Urungkan).
 - Catatan sesi 56: v1.102 Penilaian Tasmi (Input Nilai › tab ketiga Tasmi, di samping Nilai per juz dan Ujian Tahfidz). Port dari berkas mandiri DOC-20261001-WA0016 (Penilaian Tasmi): nilai Tajwid 1–25, Makhroj 1–25, Kelancaran 25–50 per surah/bagian untuk Juz 1, 2, 3, 27, 28, 29, 30 (awal = nilai penuh, dikurangi lewat tombol −/+), penguji, hari/tanggal, nilai total = rata-rata jumlah, grade A–D (Mumtaz/Jayyid Jiddan/Jayyid/Maqbul). Data: s.tasmi[juz]={p,t,S:[{t,m,k}],u}, dibuat saat tombol − atau + pertama diketuk (tanpa ketukan = belum dinilai). Tanpa perubahan skema IndexedDB; ikut cadangan JSON dan sinkron Firebase (blob core siswa). Kode: blok '/* ===== v1.102' sebelum EKSPOR LEGER (TSM_J, TSM_C, TSM, tsmIsi, tsmBind, tsmMeta, tsmKartu, tsmWord, tsmRekapHTML); CSS <style id="v1102"> setelah v184; wrapper viewNilai/bindNilai (tg, S.in.ts) dan ujBind diubah di tempat. Export Word = dokumen yang sama dengan aplikasi mandiri (tabel surah, total, catatan predikat, tanda tangan penguji) lewat xlZip (tanpa JSZip); judul dokumen tetap 'TASMI JUZ 1, 2, 26, 28, 29 dan 30' persis berkas asal (daftar juz di aplikasi: 1, 2, 3, 27, 28, 29, 30, jadi ada selisih 26 vs 3/27: tanya pengguna). Tahun pelajaran dokumen = S.set.tp. BELUM: ekspor Excel leger dan rapor tidak memuat nilai Tasmi; belum ada ekspor Word massal satu kelas. Bagian terlindungi tidak disentuh.
