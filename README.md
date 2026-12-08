@@ -2,12 +2,12 @@
 
 Aplikasi web satu file (PWA) untuk mencatat setoran harian, nilai, dan mencetak rapor **BTQ** dan **Tahfidz** di madrasah. Berjalan di browser HP maupun komputer, bisa dipakai tanpa internet, dan bisa dibungkus menjadi APK dengan Capacitor.
 
-Versi saat ini: **v1.104**
+Versi saat ini: **v1.106**
 
 ## Fitur
 
 - **Siswa & kelompok** — tambah satu per satu, tempel banyak nama, atau impor leger Excel. Satu kelas bisa dibagi 2 kelompok Tahfidz dan 2 kelompok BTQ.
-- **Gabungkan siswa ganda** — siswa yang tercatat dua kali di kelas yang sama (nama sama, atau NIS/NISN sama) ditandai di halaman Siswa dan bisa digabung: setoran dan nilai keduanya disatukan tanpa ada yang hilang, data ganda yang kosong cukup dihapus. Bisa diurungkan. Penggabungan tercatat dan tersinkron: bila data ganda dikirim balik oleh perangkat lain, otomatis digabung ulang.
+- **Gabungkan siswa ganda** — siswa yang tercatat dua kali di kelas yang sama (nama sama, atau NIS/NISN asli sama dengan nama yang mirip) ditandai di halaman Siswa dan bisa digabung: setoran dan nilai keduanya disatukan tanpa ada yang hilang, data ganda yang kosong cukup dihapus. Bisa diurungkan. Penggabungan tercatat dan tersinkron: bila data ganda dikirim balik oleh perangkat lain, otomatis digabung ulang.
 - **Setoran harian** — Tahfidz dan BTQ dengan isian serba dropdown (juz → surat → ayat). Urutan siswa otomatis dari yang paling lama belum setor, ada alasan tidak setor, catatan, mode cepat, dan ringkasan.
 - **Input nilai** — nilai surat, aspek, tahapan, dan pencapaian, per siswa atau per kolom.
 - **Halaman depan** — saat dibuka di sebuah perangkat, pilih kelas atau Koordinator Tahfidz. Pilihan tersimpan di perangkat itu dan berikutnya langsung masuk; ketuk logo di kiri atas (atau Pengaturan › Halaman awal) untuk mengganti. Kartu menunjukkan jumlah siswa yang menunggu nilai koordinator, total dan per kelas.
