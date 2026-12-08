@@ -907,7 +907,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.106';
+const VERSI='v1.107';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -1017,7 +1017,7 @@ const VIEWS={
   <p><b>Setoran</b> – centang Selesai pada tahfidz otomatis mengisi ayat terakhir surat; ayat otomatis terisi ayat terakhir yang disetor (tombol −, +1, +3 menggeser ayat); geser layar ke kiri/kanan untuk pindah siswa.</p>
   <p><b>Setoran harian</b> – siswa tampil berurutan otomatis (belum pernah setor dulu, lalu yang terlama belum setor; yang sudah setor hari itu paling akhir; tombol Urutan untuk kembali ke nomor absen). Pilih Tahfidz/BTQ, isi juz lalu surat dan ayat muncul otomatis. Simpan, dan posisi terakhir langsung masuk kolom Pencapaian di rapor. Salah simpan? Ketuk Urungkan di notifikasi yang muncul sekitar 7 detik. Siswa yang tidak setor dicatat lewat pilihan “Tidak setor…” di bagian Lainnya (Sakit, Izin, dll.): ditandai ✗ di daftar dan dilewati di antrean; menyimpan setoran membatalkan catatannya.</p>
   <p><b>Keterangan &amp; koordinator BTQ</b> – di Setoran satu per satu (Tahfidz dan BTQ), bagian Lainnya memuat Keterangan yang bisa diisi dari dropdown Kelancaran (Lancar, Cukup lancar, Kurang lancar, Terbata-bata), catatan cepat yang diketuk (Tajwid, Makhroj, dll.), dan/atau ketikan sendiri; semuanya digabung dan muncul di Riwayat serta kolom Keterangan di Rekap bulan (hanya keterangan terbaru yang tampil; Rekap Harian juga memuatnya, dan bila hari itu tidak diisi keterangan maka yang muncul keterangan terakhir yang pernah diisi lengkap dengan tanggalnya, termasuk di teks Salin/Bagikan. Sakit/Izin dst. tetap dihitung di kolom Keterangan Rekap bulan). Di BTQ, pilihan "Setelah setoran ini" punya tiga isi: Lancar, Ulang lagi (belum lancar), dan Koordinator (status Setor ke Koordinator di Rekap); hanya satu yang bisa dipilih. </p>
-  <p><b>Siswa ganda</b> – bila satu siswa tercatat dua kali di kelas yang sama (nama sama, atau NIS/NISN asli sama dan namanya mirip; NIS '-' atau '0' tidak dihitung), halaman Siswa menampilkan peringatan kuning. Ketuk <i>Periksa &amp; gabungkan</i> (atau menu ⋯ › Gabungkan siswa ganda…): data ganda digabung ke satu siswa utama, setoran dan nilai dari keduanya disatukan tanpa ada yang dibuang; data ganda yang kosong cukup dihapus. Bila nilai yang sama berisi beda di kedua data, nilai siswa utama dipakai dan perbedaannya ditampilkan. Bisa diurungkan.</p>
+  <p><b>Siswa ganda</b> – bila satu siswa tercatat dua kali di kelas yang sama (nama sama, atau NIS/NISN asli sama dan namanya mirip; NIS '-' atau '0' tidak dihitung), halaman Siswa menampilkan peringatan kuning. Ketuk <i>Periksa &amp; gabungkan</i> (atau menu ⋯ › Gabungkan siswa ganda…): data ganda digabung ke satu siswa utama, setoran dan nilai dari keduanya disatukan tanpa ada yang dibuang; data ganda yang kosong cukup dihapus. Siswa yang dulu salah tergabung (NIS/NISN '-' atau '0') dikembalikan otomatis saat aplikasi tersambung ke server. Bila nilai yang sama berisi beda di kedua data, nilai siswa utama dipakai dan perbedaannya ditampilkan. Bisa diurungkan.</p>
   <p><b>Mundurkan &amp; halaman</b> – di Setoran satu per satu, tombol "Mundurkan (belum siap)" di bagian Lainnya memindahkan siswa ke belakang antrean (tandanya ⏭; ketuk "Batal mundur" atau Urungkan untuk mengembalikan). Di BTQ Iqra, tombol − dan + di bawah Halaman (1–32) menggeser satu halaman; di bawah Baris ada +2, +4 (maksimal 8) dan Selesai (baris 1–8). Untuk menurunkan baris, pilih dari dropdown.</p>
   <p><b>Pindah surat cepat</b> – di Setoran Tahfidz, tombol − surat dan + surat di bawah pilihan Surat berpindah ke surat sebelumnya/berikutnya dalam juz yang dipilih (ayat dan Selesai dikosongkan).</p>
   <p><b>Tahap di Setoran</b> – pada Setoran Tahfidz buka Lainnya lalu pilih "Per tahap" untuk mencatat Tahap I–V (centang Selesai bila tuntas; nilai tahap opsional, masuk ke Input Nilai › Tahapan Juz 30). Posisi tahap tampil di Rekap, mis. "Tahap 4 (belum selesai)".</p>
@@ -2929,6 +2929,33 @@ function gdDialog(){const G=gdCari();if(!G.length)return toast('Tidak ada nama s
 {const vs=VIEWS.siswa;VIEWS.siswa=function(){const h=vs.apply(this,arguments);let n=0;try{n=gdCari().filter(g=>g.kelas===S.set.kelasAktif).length}catch(_){}
   return n?`<div class="gdBan">⚠ Ada ${n} nama siswa ganda di kelas ini. <button class="sm" id="gdBan">Periksa &amp; gabungkan</button></div>`+h:h}}
 /* ===== EKSPOR LEGER (format sama dengan sheet 'ledger 30', bisa diimpor ulang) ===== */
+/* ===== v1.107 PAKSA MUAT ULANG BILA ADA VERSI BARU (hanya halaman web, bukan APK).
+   Tiap 5 menit, saat aplikasi kembali dilihat, dan saat online: index.html di server diambil tanpa cache, VERSI-nya dibandingkan.
+   Bila lebih baru: layar penuh menutupi aplikasi (tidak bisa dipakai), pengaturan tertunda disimpan, lalu halaman dimuat ulang
+   dengan ?v= agar cache browser terlewati. Pengaman putaran: bila setelah dimuat ulang versinya masih lama, tidak diulang otomatis;
+   guru mengetuk Muat ulang. Data tidak hilang: semuanya sudah di IndexedDB dan terkirim lagi setelah dimuat. ===== */
+const VER_N=v=>String(v||'').replace(/^v/,'').split('.').map(x=>+x||0);
+const verLebih=(a,b)=>{const x=VER_N(a),y=VER_N(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false};
+const verWeb=()=>{try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return false}catch(_){}return /^https?:$/.test(location.protocol)};
+let verSedang=false,verLayar=null;
+function verTutup(baru,otomatis){if(!verLayar){verLayar=document.createElement('div');verLayar.id='verBaru';
+    verLayar.setAttribute('style','position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.95);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font:16px/1.5 system-ui,sans-serif');
+    document.body.append(verLayar)}
+  verLayar.innerHTML=`<div style="max-width:360px"><div style="font-size:40px">⟳</div><h2 style="margin:8px 0">Versi baru ${esc(baru)}</h2><p>Aplikasi ini masih ${esc(VERSI)}. Versi lama tidak bisa dipakai agar data siswa tetap aman.</p>${otomatis?'<p><b>Memuat ulang…</b></p>':''}<button id="verMuat" style="margin-top:12px;padding:12px 20px;font-size:16px;border-radius:10px;border:0;background:#22c55e;color:#fff">Muat ulang sekarang</button><p style="opacity:.75;font-size:13px;margin-top:14px">Bila tetap muncul, tutup tab/aplikasi ini lalu buka lagi.</p></div>`;
+  verLayar.querySelector('#verMuat').onclick=()=>verMuat(baru)}
+function verMuat(baru){try{flushSet()}catch(_){}try{sessionStorage.setItem('verCoba',baru)}catch(_){}
+  setTimeout(()=>{const u=new URL(location.href);u.searchParams.set('v',String(baru).replace(/^v/,'')+'-'+Date.now().toString(36));location.replace(u.toString())},700)}
+async function cekVersi(){if(verSedang||!verWeb()||(typeof navigator!=='undefined'&&navigator.onLine===false))return;verSedang=true;
+  try{const r=await fetch(location.pathname+'?cekversi='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=/const VERSI='(v[\d.]+)'/.exec(await r.text());if(!m||!verLebih(m[1],VERSI))return;
+    let coba='';try{coba=sessionStorage.getItem('verCoba')||''}catch(_){}
+    if(coba===m[1]){verTutup(m[1],false);return}
+    verTutup(m[1],true);verMuat(m[1])}catch(_){}finally{verSedang=false}}
+if(typeof window!=='undefined'&&verWeb()){
+  try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.toString())}}catch(_){}
+  setTimeout(cekVersi,4000);setInterval(cekVersi,5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cekVersi()});
+  window.addEventListener('online',()=>setTimeout(cekVersi,1500))}
 const ALAB=['Tajwid','Makhroj','Murojaah','Kelancaran','Tajwid','Makhroj','Menulis','Membaca'];
 async function ekspor(){if(!S.ks.length)return toast('Belum ada siswa untuk diekspor.');
   try{await loadX()}catch(_){return toast('Pustaka Excel gagal dimuat. Sambungkan internet sekali, lalu coba lagi.')}
@@ -3171,6 +3198,54 @@ const Cloud=(()=>{
     const h=Object.keys(await(await TT(CAD+'/harian.json?shallow=true')).json()||{}).sort().reverse().slice(0,12);
     const s=Object.keys(await(await TT(CAD+'/sampah.json?shallow=true')).json()||{}).sort().reverse().slice(0,12);
     await ambilN('harian',h,['t','n','ns']);await ambilN('sampah',s,['t','n','label']);return out}
+  /* v1.107: KEMBALIKAN OTOMATIS siswa yang SALAH tergabung (v1.103–v1.105 menggabung siswa berbeda ber-NIS/NISN '-'/'0').
+     Sumber: Sampah berlabel 'siswa ganda sebelum digabung' + cadangan harian 10 hari terakhir + kv cadanganGabungSiswa. Siswa D dikembalikan bila:
+     tidak ada di perangkat, tidak ada kembaran aslinya (gdKembar) di kelas itu, DAN ada bukti ia tergabung ke siswa lain
+     (catatan gabung untuk id-nya, atau setorannya kini dipegang siswa lain, atau ia anggota entri Sampah penggabungan yang anggota lainnya masih ada).
+     Siswa yang sengaja dihapus guru tidak memenuhi bukti itu. Setoran D dikeluarkan dari siswa yang menampungnya (per id). Sekali per pemuatan halaman. */
+  let pulihJalan=false;
+  async function pulihGabung(){
+    if(pulihJalan||!ready||tahan||(typeof navigator!=='undefined'&&navigator.onLine===false))return 0;pulihJalan=true;
+    const C={};
+    const muat=(map,t,gab)=>{const ada={};for(const p in map){const m=/^siswa\/([^/]+)\/core$/.exec(p);if(m)ada[m[1]]=1}
+      for(const p in map){const m=/^siswa\/([^/]+)\/core$/.exec(p);
+        if(m){let c;try{c=JSON.parse(map[p])}catch(_){continue}const o=C[m[1]]||(C[m[1]]={core:c,t,set:new Map(),gab:false,teman:[]});if(t>=o.t){o.core=c;o.t=t}
+          if(gab){o.gab=true;o.teman.push(...Object.keys(ada).filter(k=>k!==m[1]))}}}
+      for(const p in map){const m=/^siswa\/([^/]+)\/setoran\/(.+)$/.exec(p);if(m&&ada[m[1]]){const o=C[m[1]];if(o&&!o.set.has(m[2]))try{o.set.set(m[2],JSON.parse(map[p]))}catch(_){}}}};
+    let hariIni=true;try{const tk=+(await DB.get('pulihGabungT'))||0;hariIni=Date.now()-tk>20*3600*1000}catch(_){}
+    try{
+      const sp=Object.keys(await(await TT(CAD+'/sampah.json?shallow=true')).json()||{});
+      for(const k of sp){let lb='';try{lb=await(await TT(CAD+'/sampah/'+k+'/label.json')).json()}catch(_){}
+        if(lb!=='siswa ganda sebelum digabung')continue;
+        try{const d=await(await TT(CAD+'/sampah/'+k+'/data.json')).json();muat(datar(d,'',{}),+k.slice(0,13)||0,true)}catch(_){}}
+      const hs=hariIni?Object.keys(await(await TT(CAD+'/harian.json?shallow=true')).json()||{}).sort().reverse().slice(0,10):[];
+      for(const h of hs){try{const d=await(await TT(CAD+'/harian/'+h+'/data.json')).json();muat(datar(d,'',{}),Date.parse(h)||0,false)}catch(_){}}
+      if(hariIni)try{await rawSet('pulihGabungT',Date.now())}catch(_){}
+    }catch(_){pulihJalan=false;return 0}
+    try{const lk=await DB.get('cadanganGabungSiswa');if(lk&&lk.siswa&&lk.siswa.length)muat(petaSiswa(lk.siswa),Date.parse(lk.tgl)||0,true)}catch(_){}
+    return pulihTerap(C)}
+  function pulihTerap(C){
+    const N=S.set.gabung||{},adaId=new Set(S.siswa.map(s=>kunci(s.id))),pemegang=new Map();
+    S.siswa.forEach(s=>(s.setoran||[]).forEach(e=>{if(e&&e.id)pemegang.set(kunci(e.id),s)}));
+    const balik=[];
+    for(const k in C){const o=C[k],D=o.core;if(adaId.has(k)||!D||!D.nama||!klsSis(D.kelas))continue;
+      if(S.siswa.some(X=>gdKembar(X,D)))continue;
+      const pegang=[...o.set.keys()].some(sk=>pemegang.has(sk));
+      const catat=!!(N[k]&&N[k].ke);
+      const teman=o.gab&&o.teman.some(t=>S.siswa.some(X=>kunci(X.id)===t&&X.kelas===D.kelas));
+      if(!(catat||pegang||teman))continue;
+      const set=[...o.set.values()],ids=new Set(set.map(e=>e&&e.id).filter(Boolean)),kena=new Set();
+      S.siswa.forEach(s=>{if(!s.setoran)return;const n=s.setoran.length;s.setoran=s.setoran.filter(e=>!(e&&ids.has(e.id)));if(s.setoran.length!==n)kena.add(s)});
+      const B=Object.assign(klon(D),{setoran:set.sort((a,b)=>a.tgl<b.tgl?-1:a.tgl>b.tgl?1:(a.t||0)-(b.t||0))});
+      S.siswa.push(B);adaId.add(k);delete N[k];kena.add(B);
+      kena.forEach(s=>['tahfidz','btq'].forEach(j=>{try{if(s.pcTah&&s.pcBTQ)applyPc(s,j)}catch(_){}}));
+      balik.push(B.nama+' ('+B.kelas+')')}
+    if(!balik.length)return 0;
+    try{urutAZ()}catch(_){}try{migrasi()}catch(_){}
+    Promise.resolve(DB.saveSiswa(S.siswa)).then(()=>DB.set('pengaturan',S.set)).catch(()=>{});
+    try{render()}catch(_){}
+    try{alert(balik.length+' siswa yang sebelumnya salah tergabung sudah dikembalikan:\n\n'+balik.join('\n')+'\n\nSetoran mereka sudah dipisahkan lagi. Periksa nilainya: nilai yang sempat terisi ke siswa lain tidak ikut dipindah otomatis.')}catch(_){}
+    return balik.length}
   /* hanya MENAMBAH yang hilang: siswa (utuh dengan setoran), setoran yang hilang pada siswa yang ada, pengaturan kelas yang belum ada */
   async function pulihkan(jenis,key){
     if(jenis!=='harian'&&jenis!=='sampah')throw new Error('jenis');
@@ -3225,7 +3300,7 @@ const Cloud=(()=>{
       let u=false;try{u=rekon()}catch(_){}
       if(gabung){try{ST.mulai=0;S.rp=0;S.in.i=0;S.in.j=0}catch(_){}}
       if(u){simpanLokal();if(gabung)try{render()}catch(_){}else segarUI()}
-      ready=true;st='ok';simpanBase();buka();tampil();dorong();clearTimeout(tmCad);tmCad=setTimeout(()=>{cadangHarian().catch(()=>{});kirimTunda().catch(()=>{})},15000);
+      ready=true;st='ok';simpanBase();buka();tampil();dorong();clearTimeout(tmCad);tmCad=setTimeout(()=>{pulihGabung().catch(()=>{pulihJalan=false}).then(()=>cadangHarian()).catch(()=>{});kirimTunda().catch(()=>{})},15000);
       if(gabung)try{toast('Terhubung ke server. Data lama di perangkat ini dicadangkan lalu diganti data bersama.')}catch(_){}
     }catch(e){if(g!==gen)return;if(st!=='ditolak')st=(typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'putus';tampil();backoff=Math.min(30000,(backoff||1500)*2);clearTimeout(tr);tr=setTimeout(start,st==='ditolak'?60000:backoff)}}
   /* v1.95: ada perubahan yang belum terkirim ke server? */
@@ -3241,7 +3316,7 @@ const Cloud=(()=>{
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')siram();else if(ready){if(!es||es.readyState===2)buka();touch()}});
     window.addEventListener('pagehide',siram)}
   if(typeof window!=='undefined')setInterval(()=>{if(ready)cadangHarian().catch(()=>{})},6*3600*1000);
-  return {start,jeda,touch,tampil,teks,muatUlang,belum,sampah,daftar,pulihkan,cadangHarian,tertahan:()=>tahan?tahan.set.size:0,sebelumSiram:f=>pra.push(f),status:()=>st,_M:()=>M,_base:()=>base,_ready:()=>ready}
+  return {start,jeda,touch,tampil,teks,muatUlang,belum,sampah,daftar,pulihkan,pulihGabung,_pulihTerap:pulihTerap,cadangHarian,tertahan:()=>tahan?tahan.set.size:0,sebelumSiram:f=>pra.push(f),status:()=>st,_M:()=>M,_base:()=>base,_ready:()=>ready}
 })();
 /* Kartu status di Pengaturan */
 {const sa=VIEWS.setelan;VIEWS.setelan=function(){return sa()+`<div class="card" style="margin-top:14px"><h3>Penyimpanan bersama (server)</h3><p class="mut" id="cloudInfo">${esc(Cloud.teks())}</p><p class="mut" style="margin:8px 0 10px">Semua guru memakai data yang sama dan perubahan muncul otomatis. Bila data di perangkat ini terasa tidak sama dengan guru lain, muat ulang dari server (data server tidak dihapus).</p><button class="btn" id="cloudMuat">Muat ulang dari server</button><p class="mut" style="margin:14px 0 8px" id="snapInfo">Cadangan otomatis di perangkat ini: memeriksa…</p><p class="mut" style="margin:0 0 10px">Bila ada nilai yang hilang (mis. Ujian Tahfidz), tombol ini mengisi field yang KOSONG dari cadangan otomatis di perangkat ini. Nilai yang sudah terisi tidak diubah.</p><button class="btn" id="snapPulih">Pulihkan dari cadangan otomatis</button></div>`}}
@@ -3629,6 +3704,7 @@ open('aplikasi-btq-tahfidz-final.html','w',encoding='utf-8').write(t)
 <script type="text/plain" id="proyek-handoff">
 # HANDOFF — sesi 47
 ## Ringkas
+- Catatan sesi 61: v1.107 (1) Cloud.pulihGabung (+pulihTerap): sekali per pemuatan (15 dtk setelah ready, sebelum cadangHarian) mengembalikan siswa yang salah tergabung di v1.103–v1.105, dari Sampah berlabel 'siswa ganda sebelum digabung' + cadangan harian 10 hari + kv cadanganGabungSiswa. Syarat: tidak ada di perangkat, tidak ada gdKembar di kelasnya, dan ada bukti tergabung (catatan gabung untuk id-nya / setorannya dipegang siswa lain / anggota entri Sampah gabung yang anggota lainnya masih ada). Setorannya dikeluarkan dari penampung per id; catatan gabung dihapus; alert menyebut nama. (2) cekVersi: hanya web (bukan Capacitor), tiap 5 menit + visibilitychange + online, ambil index.html no-store, bandingkan VERSI; bila lebih baru, layar penuh #verBaru menutup aplikasi lalu location.replace dengan ?v= (dibersihkan saat boot); pengaman putaran sessionStorage verCoba. Perangkat yang masih v1.106 ke bawah belum punya cekVersi: tutup/buka ulang sekali.
 - Catatan sesi 60: v1.106 Banyak siswa hilang setelah digabung. Akar masalah: gdCari (union-find) mengelompokkan per NIS/NISN apa adanya, jadi NIS/NISN pengisi '-'/'0' atau hasil salin ke bawah di Excel membuat siswa BERBEDA satu kelompok lalu digabung; gdNisanNama lalu menggabung seluruh kelompok otomatis tanpa tanya. Perbaikan: gdIdSah (>=5 angka, bukan angka kembar semua) + gdKembar (kelas sama dan nama sama, atau NIS/NISN asli sama DAN nama yang satu memuat yang lain) dipakai di gdCari dan guardHapus; gdNisanNama hanya menggabung anggota yang namanya sama dengan catatan; gdNisan membatalkan catatan gabung yang bukan kembaran (gdLepas: hapus catatan, keluarkan setoran milik siswa itu dari siswa utama per id) sehingga siswa yang dikembalikan dari Sampah 'siswa ganda sebelum digabung' tidak digabung ulang; dialog: kelompok bernama beda tidak dicentang otomatis. Nilai (bukan setoran) yang terlanjur tersalin ke kolom kosong siswa utama TIDAK dikeluarkan otomatis.
 - Catatan sesi 59: v1.105 Siswa ganda muncul lagi + dialog 'penghapusan N siswa' di semua perangkat setelah penggabungan. Akar masalah: (1) guardHapus menganggap penghapusan massal data ganda hasil gabung sebagai kecelakaan bila catatan gabung belum/tidak tiba (perangkat lama), dan tombol OK di dialog pertama MENGIRIM BALIK siswa ganda; (2) gdNisan hanya mengenali id lama, sedangkan impor/input memakai pencocokan nama nm() yang lebih ketat daripada gdKunci, sehingga siswa ganda ber-id baru lolos. Perbaikan: guardHapus melewati siswa yang masih punya kembaran (kelas sama, nama/NIS/NISN sama) di server; gdNisanNama() menggabung ulang kelompok ganda yang namanya tercatat di S.set.gabung (nama+kelas); impor kelas lama, impor Rekap, tempel, dan cek() memakai gdKunci (+ NIS/NISN kembar ditolak); dorong() mengirim gabung/ lebih dulu; teks dialog diperjelas. Perangkat versi lama tidak terbantu kode ini: muat ulang/perbarui APK semua guru.
 - Catatan sesi 58: v1.104 Perbaikan: siswa yang sudah digabung muncul lagi (dikirim balik perangkat lain yang belum tahu / pilihan "pertahankan" di rem darurat / pulihkan). Kini tiap penggabungan dicatat di S.set.gabung[kunci(idGanda)]={ke,t,nama,kelas}, tersinkron lewat jalur server gabung/<id> (lokal(), isi(), rekon; setOut membuang gabung dari blob set). gdNisan() menggabung ulang otomatis (gdGabung, tanpa data hilang; rantai ke→ke diikuti) dipanggil di akhir rekon, setelah pulihkan, dan saat aplikasi dibuka; penghapusannya ikut terkirim lewat selisih(). guardHapus mengabaikan jalur siswa yang tercatat di gabung (bukan penghapusan massal). Urungkan mengembalikan S.set.gabung. Diuji: gabung → data ganda dikirim balik dengan setoran baru → otomatis digabung; perangkat baru dengan server berisi data ganda + catatan → digabung, PATCH null untuk data ganda, setoran baru pindah ke siswa utama.
