@@ -20,9 +20,9 @@ v1.106 (#11) detektor ganda tanpa NIS pengisi · v1.107 (#12) pulihGabung + cekV
 
 ## 4. Langkah berikutnya (urut)
 1. Dapatkan cabang ini ter-push (sesi sebelumnya tidak punya kredensial push; bila patch ada di `btq-v1.110.patch`, terapkan `git am`). Jalankan `node --check` + kedua tes → harus SEMUA LULUS.
-2. **Tampilan 390 px**: SUDAH diverifikasi (sesi 62): banner ganda, dialog 'BEDA KELAS', sandi batal → dialog tidak terbuka, sandi `gurumiku` → terbuka, kartu Admin di Pengaturan, tanpa overflow/galat. MASIH: tanda 🔒 di menu ⋯ (`#mnuB`).
-3. Cek `[data-a="h"]` (hapus siswa tunggal di `<dialog>`) terblokir untuk non-admin.
-4. Commit, PR, merge, tunggu Deploy Pages sukses; guru v1.107+ dimuat ulang otomatis.
+2. **Tampilan 390 px**: SELESAI & lulus (sesi 62): banner ganda, dialog 'BEDA KELAS', 🔒 di menu ⋯, kartu Admin, tanpa overflow/galat.
+3. **Hapus siswa tunggal** (`[data-a="h"]`): SELESAI & lulus: sandi dibatalkan → siswa tetap ada; sandi benar → terhapus.
+4. (SATU-SATUNYA yang tersisa untuk kode) Push cabang, PR, merge, tunggu Deploy Pages sukses; guru v1.107+ dimuat ulang otomatis.
 5. Laporkan ke pengguna + Bagian 5.
 6. Rekomendasi (tanya pengguna): cek apakah browser bisa membaca `ETag` di Firebase asli; pertimbangkan nilai per-field di server bila nilai hilang masih muncul.
 
