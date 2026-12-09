@@ -14,6 +14,7 @@
 v1.106 (#11) detektor ganda tanpa NIS pengisi · v1.107 (#12) pulihGabung + cekVersi · v1.108 (#13) pulihGabung baca cadangan HP.
 
 v1.109 (#14) dan v1.110 (#15) sudah tayang di main. v1.111: diagnostik kirim, Pengaturan › Penyimpanan bersama menampilkan tahap dan pesan galat bila 'Belum terkirim' terus (kasus: gabung siswa ganda terkirim tahap 1, tahap 2 tulisAman diduga gagal di Firebase asli; lihat pesannya).
+v1.113: BUG v1.110 diperbaiki: pulihGabung/pulihTerap (jalan tiap aplikasi dibuka) mengembalikan siswa yang digabung LINTAS KELAS karena cek kembaran hanya gdKembar (satu kelas); kini juga gdKembarLintas. Uji regresi di tests/tlintas.js. Setelah rilis, guru perlu menggabung ulang kelompok BEDA KELAS sekali lagi.
 
 ## 3. (riwayat) Cabang `fix/data-aman-multiguru`, sudah di main
 - **v1.109**: tulis bersyarat `tulisAman` (ETag/verifikasi), catatan hapus `hapus/<id>`, `merge3` array, rem darurat hanya admin, **mode admin** (sandi `gurumiku`, hash `ADMIN_H`, penjaga klik `ADMIN_SEL`, kartu di Pengaturan).

@@ -909,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.112';
+const VERSI='v1.113';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -3286,7 +3286,7 @@ const Cloud=(()=>{
     S.siswa.forEach(s=>(s.setoran||[]).forEach(e=>{if(e&&e.id)pemegang.set(kunci(e.id),s)}));
     const balik=[];
     for(const k in C){const o=C[k],D=o.core;if(adaId.has(k)||!D||!D.nama||!klsSis(D.kelas))continue;
-      if(S.siswa.some(X=>gdKembar(X,D)))continue;
+      if(S.siswa.some(X=>gdKembar(X,D)||gdKembarLintas(X,D)))continue; /* v1.113: kembaran di KELAS LAIN (gabung lintas kelas) juga berarti sudah tergabung, bukan salah gabung */
       const pegang=[...o.set.keys()].some(sk=>pemegang.has(sk));
       const catat=!!(N[k]&&N[k].ke);
       const teman=o.gab&&o.teman.some(t=>S.siswa.some(X=>kunci(X.id)===t&&X.kelas===D.kelas));
