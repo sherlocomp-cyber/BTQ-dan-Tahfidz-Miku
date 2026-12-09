@@ -907,7 +907,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.107';
+const VERSI='v1.108';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -3213,6 +3213,10 @@ const Cloud=(()=>{
           if(gab){o.gab=true;o.teman.push(...Object.keys(ada).filter(k=>k!==m[1]))}}}
       for(const p in map){const m=/^siswa\/([^/]+)\/setoran\/(.+)$/.exec(p);if(m&&ada[m[1]]){const o=C[m[1]];if(o&&!o.set.has(m[2]))try{o.set.set(m[2],JSON.parse(map[p]))}catch(_){}}}};
     let hariIni=true;try{const tk=+(await DB.get('pulihGabungT'))||0;hariIni=Date.now()-tk>20*3600*1000}catch(_){}
+    /* v1.108: sumber LOKAL lebih dulu (cadangan otomatis 7 hari di perangkat, Sampah yang belum terkirim). Server cadangan bisa
+       tidak terbaca (Rules Firebase belum mengizinkan btq-cadangan); pemulihan tetap jalan dari sumber lokal. */
+    try{const a=(await DB.get('snapHarian'))||[];if(Array.isArray(a))a.forEach(x=>{if(x&&Array.isArray(x.siswa))muat(petaSiswa(x.siswa),Date.parse(x.tgl)||x.t||0,false)})}catch(_){}
+    try{const a=(await DB.get('sampahTunda'))||[];if(Array.isArray(a))a.forEach(x=>{const bd=x&&x.body;if(bd&&bd.label==='siswa ganda sebelum digabung'&&bd.data)muat(datar(bd.data,'',{}),bd.t||0,true)})}catch(_){}
     try{
       const sp=Object.keys(await(await TT(CAD+'/sampah.json?shallow=true')).json()||{});
       for(const k of sp){let lb='';try{lb=await(await TT(CAD+'/sampah/'+k+'/label.json')).json()}catch(_){}
@@ -3221,7 +3225,7 @@ const Cloud=(()=>{
       const hs=hariIni?Object.keys(await(await TT(CAD+'/harian.json?shallow=true')).json()||{}).sort().reverse().slice(0,10):[];
       for(const h of hs){try{const d=await(await TT(CAD+'/harian/'+h+'/data.json')).json();muat(datar(d,'',{}),Date.parse(h)||0,false)}catch(_){}}
       if(hariIni)try{await rawSet('pulihGabungT',Date.now())}catch(_){}
-    }catch(_){pulihJalan=false;return 0}
+    }catch(_){/* server cadangan tidak terbaca: lanjut dengan sumber lokal */}
     try{const lk=await DB.get('cadanganGabungSiswa');if(lk&&lk.siswa&&lk.siswa.length)muat(petaSiswa(lk.siswa),Date.parse(lk.tgl)||0,true)}catch(_){}
     return pulihTerap(C)}
   function pulihTerap(C){
@@ -3704,7 +3708,7 @@ open('aplikasi-btq-tahfidz-final.html','w',encoding='utf-8').write(t)
 <script type="text/plain" id="proyek-handoff">
 # HANDOFF — sesi 47
 ## Ringkas
-- Catatan sesi 61: v1.107 (1) Cloud.pulihGabung (+pulihTerap): sekali per pemuatan (15 dtk setelah ready, sebelum cadangHarian) mengembalikan siswa yang salah tergabung di v1.103–v1.105, dari Sampah berlabel 'siswa ganda sebelum digabung' + cadangan harian 10 hari + kv cadanganGabungSiswa. Syarat: tidak ada di perangkat, tidak ada gdKembar di kelasnya, dan ada bukti tergabung (catatan gabung untuk id-nya / setorannya dipegang siswa lain / anggota entri Sampah gabung yang anggota lainnya masih ada). Setorannya dikeluarkan dari penampung per id; catatan gabung dihapus; alert menyebut nama. (2) cekVersi: hanya web (bukan Capacitor), tiap 5 menit + visibilitychange + online, ambil index.html no-store, bandingkan VERSI; bila lebih baru, layar penuh #verBaru menutup aplikasi lalu location.replace dengan ?v= (dibersihkan saat boot); pengaman putaran sessionStorage verCoba. Perangkat yang masih v1.106 ke bawah belum punya cekVersi: tutup/buka ulang sekali.
+- Catatan sesi 61: v1.107 (1) Cloud.pulihGabung (+pulihTerap): sekali per pemuatan (15 dtk setelah ready, sebelum cadangHarian) mengembalikan siswa yang salah tergabung di v1.103–v1.105 (v1.108: juga dari kv snapHarian dan sampahTunda di perangkat; tetap jalan bila btq-cadangan ditolak Rules), dari Sampah berlabel 'siswa ganda sebelum digabung' + cadangan harian 10 hari + kv cadanganGabungSiswa. Syarat: tidak ada di perangkat, tidak ada gdKembar di kelasnya, dan ada bukti tergabung (catatan gabung untuk id-nya / setorannya dipegang siswa lain / anggota entri Sampah gabung yang anggota lainnya masih ada). Setorannya dikeluarkan dari penampung per id; catatan gabung dihapus; alert menyebut nama. (2) cekVersi: hanya web (bukan Capacitor), tiap 5 menit + visibilitychange + online, ambil index.html no-store, bandingkan VERSI; bila lebih baru, layar penuh #verBaru menutup aplikasi lalu location.replace dengan ?v= (dibersihkan saat boot); pengaman putaran sessionStorage verCoba. Perangkat yang masih v1.106 ke bawah belum punya cekVersi: tutup/buka ulang sekali.
 - Catatan sesi 60: v1.106 Banyak siswa hilang setelah digabung. Akar masalah: gdCari (union-find) mengelompokkan per NIS/NISN apa adanya, jadi NIS/NISN pengisi '-'/'0' atau hasil salin ke bawah di Excel membuat siswa BERBEDA satu kelompok lalu digabung; gdNisanNama lalu menggabung seluruh kelompok otomatis tanpa tanya. Perbaikan: gdIdSah (>=5 angka, bukan angka kembar semua) + gdKembar (kelas sama dan nama sama, atau NIS/NISN asli sama DAN nama yang satu memuat yang lain) dipakai di gdCari dan guardHapus; gdNisanNama hanya menggabung anggota yang namanya sama dengan catatan; gdNisan membatalkan catatan gabung yang bukan kembaran (gdLepas: hapus catatan, keluarkan setoran milik siswa itu dari siswa utama per id) sehingga siswa yang dikembalikan dari Sampah 'siswa ganda sebelum digabung' tidak digabung ulang; dialog: kelompok bernama beda tidak dicentang otomatis. Nilai (bukan setoran) yang terlanjur tersalin ke kolom kosong siswa utama TIDAK dikeluarkan otomatis.
 - Catatan sesi 59: v1.105 Siswa ganda muncul lagi + dialog 'penghapusan N siswa' di semua perangkat setelah penggabungan. Akar masalah: (1) guardHapus menganggap penghapusan massal data ganda hasil gabung sebagai kecelakaan bila catatan gabung belum/tidak tiba (perangkat lama), dan tombol OK di dialog pertama MENGIRIM BALIK siswa ganda; (2) gdNisan hanya mengenali id lama, sedangkan impor/input memakai pencocokan nama nm() yang lebih ketat daripada gdKunci, sehingga siswa ganda ber-id baru lolos. Perbaikan: guardHapus melewati siswa yang masih punya kembaran (kelas sama, nama/NIS/NISN sama) di server; gdNisanNama() menggabung ulang kelompok ganda yang namanya tercatat di S.set.gabung (nama+kelas); impor kelas lama, impor Rekap, tempel, dan cek() memakai gdKunci (+ NIS/NISN kembar ditolak); dorong() mengirim gabung/ lebih dulu; teks dialog diperjelas. Perangkat versi lama tidak terbantu kode ini: muat ulang/perbarui APK semua guru.
 - Catatan sesi 58: v1.104 Perbaikan: siswa yang sudah digabung muncul lagi (dikirim balik perangkat lain yang belum tahu / pilihan "pertahankan" di rem darurat / pulihkan). Kini tiap penggabungan dicatat di S.set.gabung[kunci(idGanda)]={ke,t,nama,kelas}, tersinkron lewat jalur server gabung/<id> (lokal(), isi(), rekon; setOut membuang gabung dari blob set). gdNisan() menggabung ulang otomatis (gdGabung, tanpa data hilang; rantai ke→ke diikuti) dipanggil di akhir rekon, setelah pulihkan, dan saat aplikasi dibuka; penghapusannya ikut terkirim lewat selisih(). guardHapus mengabaikan jalur siswa yang tercatat di gabung (bukan penghapusan massal). Urungkan mengembalikan S.set.gabung. Diuji: gabung → data ganda dikirim balik dengan setoran baru → otomatis digabung; perangkat baru dengan server berisi data ganda + catatan → digabung, PATCH null untuk data ganda, setoran baru pindah ke siswa utama.
