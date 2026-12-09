@@ -909,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.115';
+const VERSI='v1.116';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -2985,7 +2985,7 @@ function adminMasuk(alasan){const p=prompt((alasan||'Fitur ini hanya untuk admin
   if(adminHash(String(p).trim().toLowerCase())===ADMIN_H){ADM_MEM=true;try{sessionStorage.setItem('btqAdmin',ADMIN_H)}catch(_){}try{toast('Mode admin aktif di tab ini.')}catch(_){}try{document.documentElement.classList.add('admOn')}catch(_){}return true}
   alert('Kata sandi admin salah.');return false}
 function adminKeluar(){ADM_MEM=false;try{sessionStorage.removeItem('btqAdmin')}catch(_){}try{document.documentElement.classList.remove('admOn')}catch(_){}try{toast('Keluar dari mode admin.')}catch(_){}}
-const ADMIN_SEL='#dup,#gdBan,#imp,#impRk,#impBw,#cocokNis,#rs,#rst,#snapPulih,#kumpulGuru,[data-cd],[data-ka="hapus"],[data-ka="naik"],[data-ka="implama"],[data-ka="implxl"],[data-ka="xls"],[data-ka="salin"],[data-ka="tempel"],[data-pa="h"],[data-a="h"]';
+const ADMIN_SEL='#dup,#gdBan,#imp,#impRk,#impBw,#cocokNis,#rs,#rst,#snapPulih,#kumpulGuru,#hadirLihat,[data-cd],[data-ka="hapus"],[data-ka="naik"],[data-ka="implama"],[data-ka="implxl"],[data-ka="xls"],[data-ka="salin"],[data-ka="tempel"],[data-pa="h"],[data-a="h"]';
 if(typeof window!=='undefined'){
   window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest(ADMIN_SEL);if(!t||adminOn())return;if(!adminMasuk()){e.preventDefault();e.stopImmediatePropagation()}},true);
   try{if(adminOn())document.documentElement.classList.add('admOn')}catch(_){}
@@ -3251,6 +3251,30 @@ const Cloud=(()=>{
     const h=Object.keys(await(await TT(CAD+'/harian.json?shallow=true')).json()||{}).sort().reverse().slice(0,12);
     const s=Object.keys(await(await TT(CAD+'/sampah.json?shallow=true')).json()||{}).sort().reverse().slice(0,12);
     await ambilN('harian',h,['t','n','ns']);await ambilN('sampah',s,['t','n','label']);return out}
+  /* v1.116: SIAPA ONLINE. Tiap perangkat menulis denyut ke btq-hadir/<idPerangkat> (tiap 25 dtk saat layar aktif + saat tab berpindah):
+     waktu, nama (diisi guru di Pengaturan), kelas aktif, halaman, tab, nama siswa yang dibuka. TANPA nilai. Admin membacanya (hadirDaftar). Online = denyut < 75 dtk. */
+  let galatHadir='';
+  async function perId(){let id='';try{id=await DB.get('perangkatId')}catch(_){}
+    if(!id){id=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);try{await rawSet('perangkatId',id)}catch(_){}}return id}
+  const lokasiKini=()=>{try{
+    const pg=(PAGES.find(q=>q[0]===S.page)||[S.page,S.page])[1],K=S.ks||[];let tab='',sis='';
+    if(S.page==='setoran'){tab=(ST.j==='btq'?'BTQ':'Tahfidz')+(ST.mode==='klp'?' per kelompok':'');if(ST.mode!=='klp'){const s=K[ST.i];if(s)sis=s.nama}}
+    else if(S.page==='nilai'){if(S.in.ts){tab='Tasmi';const s=S.siswa.find(x=>x.id===TSM.id);if(s)sis=s.nama}
+      else if(S.in.uj)tab='Ujian Tahfidz';
+      else{tab='Nilai per juz';if(S.in.mode==='siswa'){const s=K[S.in.i];if(s)sis=s.nama}}}
+    else if(S.page==='rapor'){const s=K[S.rp];if(s)sis=s.nama}
+    return {hal:pg,tab,sis}}catch(_){return {hal:'',tab:'',sis:''}}};
+  async function hadirKirim(st){
+    if(typeof navigator!=='undefined'&&navigator.onLine===false)return false;
+    try{const id=await perId();let nama='';try{nama=(await DB.get('namaPerangkat'))||''}catch(_){}
+      const L=lokasiKini();
+      await TT(ROOT+'/btq-hadir/'+id+'.json',{method:'PUT',body:JSON.stringify({t:Date.now(),nama:String(nama).slice(0,40),kelas:(S.set&&S.set.kelasAktif)||'',hal:L.hal,tab:L.tab,sis:L.sis,st:st||'aktif',v:VERSI})});
+      galatHadir='';return true}
+    catch(e){galatHadir=String(e&&e.message||e);return false}}
+  async function hadirDaftar(){
+    const d=await(await TT(ROOT+'/btq-hadir.json')).json()||{},out=[],now=Date.now();
+    for(const id in d){const x=d[id];if(!x||!x.t)continue;if(now-x.t>3*864e5){try{await fetch(ROOT+'/btq-hadir/'+id+'.json',{method:'DELETE'})}catch(_){}continue}out.push({id,...x})}
+    return out.sort((a,b)=>b.t-a.t)}
   /* v1.115: UNGGAH SALINAN PERANGKAT. Tiap HP mengirim salinan data siswa (tanpa setoran) ke btq-cadangan/perangkat/<idPerangkat>/<tanggal>
      bila ada perubahan (maks sekali sehari, disimpan 30 hari). Admin mengumpulkannya (kumpulPerangkat) lalu snPulihkan mengisi HANYA field kosong:
      tidak menambah siswa, tidak menyentuh setoran, tidak menimpa nilai terisi. Butuh Rules Firebase jalur 'perangkat' (docs/firebase-rules.json). */
@@ -3261,9 +3285,9 @@ const Cloud=(()=>{
     const L={};S.siswa.forEach(s=>{if(!s||!s.id)return;const {setoran,...core}=s;L[`siswa/${kunci(s.id)}/core`]=J(core)});
     const n=Object.keys(L).length;if(!n)return false;
     const h=isoHari(new Date()),sidik=sidikStr(Object.keys(L).sort().map(k=>L[k]).join('|'));
-    let id='',lalu=null;try{id=await DB.get('perangkatId');lalu=await DB.get('perangkatUnggah')}catch(_){}
+    let lalu=null;try{lalu=await DB.get('perangkatUnggah')}catch(_){}
     if(lalu&&(lalu.tgl===h||lalu.sidik===sidik))return false;
-    if(!id){id=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);try{await rawSet('perangkatId',id)}catch(_){}}
+    const id=await perId();
     try{await TT(CAD+'/perangkat/'+id+'/'+h+'.json',{method:'PUT',body:JSON.stringify({t:Date.now(),n,v:VERSI,ua:String((typeof navigator!=='undefined'&&navigator.userAgent)||'').slice(0,80),data:sarang(L)})})}
     catch(e){galatPer=String(e&&e.message||e);return false}
     galatPer='';try{await rawSet('perangkatUnggah',{tgl:h,sidik})}catch(_){}
@@ -3447,8 +3471,10 @@ const Cloud=(()=>{
     window.addEventListener('offline',()=>{st='offline';tampil()});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')siram();else if(ready){if(!es||es.readyState===2)buka();touch()}});
     window.addEventListener('pagehide',siram)}
+  if(typeof window!=='undefined'){setTimeout(()=>hadirKirim('aktif'),4000);setInterval(()=>{if(document.visibilityState==='visible')hadirKirim('aktif')},25000);
+    document.addEventListener('visibilitychange',()=>{hadirKirim(document.visibilityState==='visible'?'aktif':'latar')})}
   if(typeof window!=='undefined')setInterval(()=>{if(ready)cadangHarian().catch(()=>{}).then(()=>unggahPerangkat()).catch(()=>{})},6*3600*1000);
-  return {start,jeda,touch,tampil,teks,muatUlang,belum,sampah,daftar,pulihkan,pulihGabung,unggahPerangkat,kumpulPerangkat,galatPerangkat:()=>galatPer,_pulihTerap:pulihTerap,cadangHarian,tertahan:()=>tahan?tahan.set.size:0,sebelumSiram:f=>pra.push(f),status:()=>st,_M:()=>M,_base:()=>base,_ready:()=>ready}
+  return {start,jeda,touch,tampil,teks,muatUlang,belum,sampah,daftar,pulihkan,pulihGabung,unggahPerangkat,kumpulPerangkat,galatPerangkat:()=>galatPer,hadirKirim,hadirDaftar,idPerangkat:perId,galatHadir:()=>galatHadir,_pulihTerap:pulihTerap,cadangHarian,tertahan:()=>tahan?tahan.set.size:0,sebelumSiram:f=>pra.push(f),status:()=>st,_M:()=>M,_base:()=>base,_ready:()=>ready}
 })();
 /* Kartu status di Pengaturan */
 {const sa=VIEWS.setelan;VIEWS.setelan=function(){return sa()+`<div class="card" style="margin-top:14px"><h3>Penyimpanan bersama (server)</h3><p class="mut" id="cloudInfo">${esc(Cloud.teks())}</p><p class="mut" style="margin:8px 0 10px">Semua guru memakai data yang sama dan perubahan muncul otomatis. Bila data di perangkat ini terasa tidak sama dengan guru lain, muat ulang dari server (data server tidak dihapus).</p><button class="btn" id="cloudMuat">Muat ulang dari server</button><p class="mut" style="margin:14px 0 8px" id="snapInfo">Cadangan otomatis di perangkat ini: memeriksa…</p><p class="mut" style="margin:0 0 10px">Bila ada nilai yang hilang (mis. Ujian Tahfidz), tombol ini mengisi field yang KOSONG dari cadangan otomatis di perangkat ini. Nilai yang sudah terisi tidak diubah.</p><button class="btn" id="snapPulih">Pulihkan dari cadangan otomatis</button></div>`}}
@@ -3722,6 +3748,22 @@ Cloud.sebelumSiram(ujFlush);
       if(!confirm('Salinan dari '+nd+' perangkat menemukan '+r0.n+' isian pada '+r0.siswa+' siswa yang kosong di sini:\n'+r0.nama.slice(0,15).join(', ')+(r0.nama.length>15?' dan '+(r0.nama.length-15)+' lainnya':'')+'.\n\nIsi field kosong tersebut? Tidak menambah siswa, tidak menimpa nilai yang sudah terisi. (Isian yang sengaja dikosongkan di sini akan ikut terisi kembali.)')){b.disabled=false;return}
       const r=await snPulihkan(true,src);render();toast('Dipulihkan: '+r.n+' isian pada '+r.siswa+' siswa dari salinan semua guru. Dikirim ke server otomatis.')}
     catch(_){inf.textContent='Gagal membaca salinan dari server. Periksa koneksi dan Rules Firebase jalur perangkat.';b.disabled=false}}}}
+/* v1.116: siapa online (admin) + nama saya */
+{const sh=VIEWS.setelan;VIEWS.setelan=function(){return sh()+`<div class="card" style="margin-top:14px"><h3>Siapa online</h3><p class="mut">Agar admin tahu siapa yang sedang memakai aplikasi, perangkat ini mengirim nama, kelas, halaman, dan nama siswa yang sedang dibuka ke server (tanpa nilai). Isi nama Anda di bawah.</p><div class="row"><input id="namaPer" placeholder="Nama guru / perangkat" maxlength="40" style="flex:1"><button class="btn ghost" id="namaPerSimpan">Simpan nama</button></div><p class="mut" style="margin:14px 0 8px">Khusus admin:</p><button class="btn" id="hadirLihat">Lihat siapa online</button><div id="hadirBox" style="margin-top:12px"></div></div>`}}
+let hadirOn=false; /* setelah admin menekan tombol, daftar dimuat ulang otomatis bila halaman Pengaturan tergambar ulang */
+{const b5=bindSetelan;bindSetelan=function(){b5();const ni=$('#namaPer'),sv=$('#namaPerSimpan'),lh=$('#hadirLihat'),box=$('#hadirBox');if(!ni||!lh)return;
+  DB.get('namaPerangkat').then(v=>{if(v&&!ni.value)ni.value=v}).catch(()=>{});
+  sv.onclick=async()=>{try{await DB.set('namaPerangkat',ni.value.trim().slice(0,40))}catch(_){}Cloud.hadirKirim('aktif');toast('Nama disimpan.')};
+  const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'baru saja':m<60?m+' menit lalu':Math.round(m/60)+' jam lalu'};
+  const muat=async()=>{if(!document.body.contains(box))return;
+    try{const [d,me]=await Promise.all([Cloud.hadirDaftar(),Cloud.idPerangkat?Cloud.idPerangkat():''])
+      const on=x=>Date.now()-x.t<75000,ak=d.filter(x=>on(x)&&x.st!=='latar'),la=d.filter(x=>on(x)&&x.st==='latar'),of=d.filter(x=>!on(x));
+      const baris=(x,w)=>`<div class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${esc(x.nama||'HP '+String(x.id).slice(0,4))}</b>${x.id===me?' (ini)':''}<br><span class="mut">${esc([x.kelas&&'Kelas '+x.kelas,x.hal,x.tab,x.sis].filter(Boolean).join(' \u203a '))}</span></span><span>${w}</span></div>`;
+      box.innerHTML=`<p class="mut"><b>${ak.length} online</b>${la.length?' \u00b7 '+la.length+' di latar':''} \u00b7 ${of.length} tidak aktif (24 jam terakhir). Diperbarui otomatis.</p>`+ak.map(x=>baris(x,'<span style="color:#16a34a">\u25cf</span> online')).join('')+la.map(x=>baris(x,'<span style="color:#d97706">\u25cf</span> di latar')).join('')+of.filter(x=>Date.now()-x.t<864e5).map(x=>baris(x,'<span class="mut">\u25cb '+ago(x.t)+'</span>')).join('')||'<p class="mut">Belum ada yang tercatat.</p>';
+      setTimeout(muat,10000)}
+    catch(_){box.innerHTML='<p class="mut">Gagal membaca daftar. Periksa koneksi dan Rules Firebase jalur btq-hadir (docs/firebase-rules.json).</p>'}};
+  const mulai=()=>{lh.disabled=true;box.innerHTML='<p class="mut">Memuat...</p>';muat()};
+  lh.onclick=()=>{hadirOn=true;mulai()};if(hadirOn&&adminOn())mulai()}}
 /* ===== MULAI ===== */
 (async()=>{
   tampilMuat();oriBuka();korPasang();buildNav();korBrand();
