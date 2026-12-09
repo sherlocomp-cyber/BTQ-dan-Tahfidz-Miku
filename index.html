@@ -909,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.111';
+const VERSI='v1.112';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -3333,7 +3333,7 @@ const Cloud=(()=>{
       const kirimP=async ks=>{for(let i=0;i<ks.length;){const ch={};let n=0,sz=0;while(i<ks.length&&n<300&&sz<700000){const p=ks[i++];ch[p]=P[p];n++;sz+=(P[p]?P[p].length:4)+p.length}
         const r=await fetch(BASE+'.json?print=silent',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(ch)});
         if(g!==gen)return false;
-        if(!r.ok){if(r.status===401||r.status===403){st='ditolak';pesanTolak()}throw new Error('HTTP '+r.status)}
+        if(!r.ok){if(r.status===401||r.status===403){st='ditolak';pesanTolak()}let tx='';try{tx=(await r.text()).slice(0,90)}catch(_){}throw new Error('HTTP '+r.status+' '+tx+' ('+Object.keys(ch).slice(0,2).join(',')+')')}
         for(const p in ch){if(ch[p]===null){delete M[p];delete base[p]}else{M[p]=ch[p];base[p]=ch[p]}}}return true};
       tahapKirim='tahap 1 (catatan gabung/hapus, siswa baru)';if(!await kirimP(awal))return;
       let lokalUbah=false;
@@ -3364,7 +3364,7 @@ const Cloud=(()=>{
       const h={'Content-Type':'application/json'};if(et)h['if-match']=et;
       let w;try{w=await fetch(u+'?print=silent',{method:'PUT',headers:h,body:JSON.stringify(val)})}catch(e){if(et&&e instanceof TypeError){etagOk=false;n--;continue}throw e}
       if(w.status===412)continue;
-      if(!w.ok){if(w.status===401||w.status===403){st='ditolak';pesanTolak()}throw new Error('HTTP '+w.status)}
+      if(!w.ok){if(w.status===401||w.status===403){st='ditolak';pesanTolak()}let tx='';try{tx=(await w.text()).slice(0,90)}catch(_){}throw new Error('HTTP '+w.status+' '+tx+' (panjang '+String(JSON.stringify(val)).length+', ETag '+(et?'ya':'tidak')+')')}
       /* tanpa ETag (browser tidak bisa membacanya): baca ulang sebentar kemudian; bila tulisan kita tertimpa guru lain yang membaca
          sebelum kita menulis, perubahan kita (selisih terhadap sv) digabung lagi ke nilai server terbaru lalu ditulis ulang. */
       if(!et){let dasar=sv,kita=val;
