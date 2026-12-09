@@ -13,7 +13,9 @@
 ## 2. Sudah tayang di main
 v1.106 (#11) detektor ganda tanpa NIS pengisi · v1.107 (#12) pulihGabung + cekVersi · v1.108 (#13) pulihGabung baca cadangan HP.
 
-## 3. Di cabang `fix/data-aman-multiguru` (BELUM PR/merge)
+v1.109 (#14) dan v1.110 (#15) sudah tayang di main. v1.111: diagnostik kirim, Pengaturan › Penyimpanan bersama menampilkan tahap dan pesan galat bila 'Belum terkirim' terus (kasus: gabung siswa ganda terkirim tahap 1, tahap 2 tulisAman diduga gagal di Firebase asli; lihat pesannya).
+
+## 3. (riwayat) Cabang `fix/data-aman-multiguru`, sudah di main
 - **v1.109**: tulis bersyarat `tulisAman` (ETag/verifikasi), catatan hapus `hapus/<id>`, `merge3` array, rem darurat hanya admin, **mode admin** (sandi `gurumiku`, hash `ADMIN_H`, penjaga klik `ADMIN_SEL`, kartu di Pengaturan).
 - **v1.110** (sesi ini): (a) **ganda beda kelas** (4A/4B): `gdKembarLintas`, `gdCariLintas`, `gdSemua`; utama = data terbanyak (`gdSkor`), kelas utama dipertahankan; auto-centang hanya bila nama identik & satu tingkat; `gdNisan` tidak membatalkan gabung lintas kelas. (b) **pemulihan nilai hilang**: `snSumber` + `cadanganGabungSiswa`, `snCari` lebih ketat (id → NIS/NISN asli+nama → nama bila kelas sama/satu-satunya), dialog menyebut nama siswa. (c) panduan Mode admin di bantuan. 
 - **Uji lulus**: `tests/tmulti.js` (10 skenario, ETag dan `NOETAG=1`), `tests/tlintas.js` (11 skenario). Jalan: `cd tests && NODE_PATH=$(npm root -g) node tlintas.js ../index.html`.

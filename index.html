@@ -909,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.110';
+const VERSI='v1.111';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -3156,7 +3156,7 @@ const Cloud=(()=>{
   const teks=()=>(st==='putus'||st==='offline')?(kotor?'Menunggu kirim':'Offline'):({ok:'Tersinkron',mulai:'Menghubungkan…',ditolak:'Server menolak'}[st]||'Tersinkron');
   function tampil(){if(typeof document==='undefined')return;const e=document.getElementById('saveInd');if(!e)return;const sib=(busy||kotor)&&st==='ok';
     e.classList.toggle('busy',sib);e.lastChild.textContent=sib?'Mengirim…':teks();const i=e.querySelector('i');if(i)i.style.background=st==='ok'||st==='mulai'?'':(st==='ditolak'?'#ef4444':'#f59e0b');
-    const c=document.getElementById('cloudInfo');if(c)c.textContent={ok:'Tersambung. Perubahan tersimpan di server dan terlihat oleh semua guru.',mulai:'Menghubungkan ke server…',putus:'Tidak tersambung. Data aman di perangkat dan akan dikirim otomatis saat tersambung.',offline:'Tidak tersambung. Data aman di perangkat dan akan dikirim otomatis saat tersambung.',ditolak:'Server menolak akses. Atur Rules Firebase (read/write) lalu muat ulang.'}[st]||''}
+    const c=document.getElementById('cloudInfo');if(c)c.textContent={ok:'Tersambung. Perubahan tersimpan di server dan terlihat oleh semua guru.',mulai:'Menghubungkan ke server…',putus:'Tidak tersambung. Data aman di perangkat dan akan dikirim otomatis saat tersambung.'+(galatKirim?' [Gagal di '+tahapKirim+': '+galatKirim+']':''),offline:'Tidak tersambung. Data aman di perangkat dan akan dikirim otomatis saat tersambung.',ditolak:'Server menolak akses. Atur Rules Firebase (read/write) lalu muat ulang.'}[st]||''}
   const simpanLokal=()=>{try{rawSave(S.siswa).catch(()=>{});rawSet('pengaturan',S.set).catch(()=>{})}catch(_){}};
   const simpanBase=()=>{clearTimeout(tbs);tbs=setTimeout(()=>{try{rawSet('cloudBase',base).catch(()=>{})}catch(_){}},800)};
   function segarUI(){clearTimeout(tu);if(typeof document==='undefined'||!['dashboard','siswa','nilai','rapor','rekap','koordinator'].includes(S.page))return;
@@ -3176,7 +3176,7 @@ const Cloud=(()=>{
      Cadangan harian seluruh data disimpan di server pada jalur terpisah (btq-cadangan/harian/<tanggal>, 30 hari); siswa/kelas yang dihapus dari aplikasi masuk btq-cadangan/sampah (30 hari).
      Memulihkan dari server hanya MENAMBAH yang hilang (siswa, setoran, pengaturan kelas), tidak menimpa data yang ada. */
   const ROOT=BASE.replace(/\/btq$/,''),CAD=ROOT+'/btq-cadangan',HARI30=30*864e5;
-  let tahan=null,tanya=0,tmCad=0,tolak=new Set(),etagOk=true;
+  let galatKirim='',tahapKirim='',tahan=null,tanya=0,tmCad=0,tolak=new Set(),etagOk=true;
   const klon=v=>JSON.parse(JSON.stringify(v));
   function guardHapus(L,ps){
     const c=[],o=[];let nl=0,no=0;const gb=new Set([...Object.keys(S.set.gabung||{}),...Object.keys(S.set.hapus||{})].map(kunci));for(const p in M){const q=/^(?:gabung|hapus)\/(.+)$/.exec(p);if(q)gb.add(q[1])}
@@ -3335,13 +3335,13 @@ const Cloud=(()=>{
         if(g!==gen)return false;
         if(!r.ok){if(r.status===401||r.status===403){st='ditolak';pesanTolak()}throw new Error('HTTP '+r.status)}
         for(const p in ch){if(ch[p]===null){delete M[p];delete base[p]}else{M[p]=ch[p];base[p]=ch[p]}}}return true};
-      if(!await kirimP(awal))return;
+      tahapKirim='tahap 1 (catatan gabung/hapus, siswa baru)';if(!await kirimP(awal))return;
       let lokalUbah=false;
-      for(let i=0;i<aman.length;i+=4){const hs=await Promise.all(aman.slice(i,i+4).map(p=>tulisAman(p,P[p])));if(g!==gen)return;hs.forEach((v,j)=>{if(v&&v!==P[aman[i+j]]&&terapLokal(aman[i+j],v))lokalUbah=true})}
+      for(let i=0;i<aman.length;i+=4){tahapKirim='tahap 2 (tulis bersyarat) '+aman[i];const hs=await Promise.all(aman.slice(i,i+4).map(p=>tulisAman(p,P[p])));if(g!==gen)return;hs.forEach((v,j)=>{if(v&&v!==P[aman[i+j]]&&terapLokal(aman[i+j],v))lokalUbah=true})}
       if(lokalUbah){simpanLokal();segarUI()}
-      if(!await kirimP(akhir))return;
-      if(st!=='ditolak')st='ok';backoff=0;simpanBase();lagi=kotor;
-    }catch(e){if(g!==gen)return;if(st!=='ditolak')st=(typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'putus';kotor=true;backoff=Math.min(30000,(backoff||1000)*2);clearTimeout(tr);tr=setTimeout(dorong,backoff)}
+      tahapKirim='tahap 3 (setoran/hapus)';if(!await kirimP(akhir))return;
+      if(st!=='ditolak')st='ok';galatKirim='';backoff=0;simpanBase();lagi=kotor;
+    }catch(e){if(g!==gen)return;galatKirim=String((e&&e.message)||e).slice(0,140);if(st!=='ditolak')st=(typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'putus';kotor=true;backoff=Math.min(30000,(backoff||1000)*2);clearTimeout(tr);tr=setTimeout(dorong,backoff)}
     finally{busy=false;tampil();if(lagi&&g===gen)dorong()}}
   function touch(){kotor=true;tampil();clearTimeout(tp);tp=setTimeout(dorong,350)}
   /* v1.109: tiap siswa yang hilang dari lokal tetapi masih ada di server (= dihapus di perangkat ini) diberi catatan hapus/<id> agar perangkat lain
