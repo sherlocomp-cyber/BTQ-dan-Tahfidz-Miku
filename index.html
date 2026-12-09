@@ -909,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.113';
+const VERSI='v1.114';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -3362,7 +3362,7 @@ const Cloud=(()=>{
       if(sv!=null&&sv!==base[p]&&sv!==l){try{val=J(merge3(base[p]?JSON.parse(base[p]):{},JSON.parse(l),JSON.parse(sv)))}catch(_){}}
       if(sv!=null&&(sv===val||samaStr(sv,val))){M[p]=sv;base[p]=sv;return sv}
       const h={'Content-Type':'application/json'};if(et)h['if-match']=et;
-      let w;try{w=await fetch(u+'?print=silent',{method:'PUT',headers:h,body:JSON.stringify(val)})}catch(e){if(et&&e instanceof TypeError){etagOk=false;n--;continue}throw e}
+      let w;try{w=await fetch(u+(et?'':'?print=silent'),{method:'PUT',headers:h,body:JSON.stringify(val)})} /* v1.114: Firebase menolak print=silent bersama if-match (HTTP 400) */catch(e){if(et&&e instanceof TypeError){etagOk=false;n--;continue}throw e}
       if(w.status===412)continue;
       if(!w.ok){if(w.status===401||w.status===403){st='ditolak';pesanTolak()}let tx='';try{tx=(await w.text()).slice(0,90)}catch(_){}throw new Error('HTTP '+w.status+' '+tx+' (panjang '+String(JSON.stringify(val)).length+', ETag '+(et?'ya':'tidak')+')')}
       /* tanpa ETag (browser tidak bisa membacanya): baca ulang sebentar kemudian; bila tulisan kita tertimpa guru lain yang membaca
