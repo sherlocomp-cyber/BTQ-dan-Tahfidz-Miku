@@ -20,7 +20,8 @@ function mulai(port,awal){
       res.write(`event: put\ndata: ${JSON.stringify({path:'/',data:S.db})}\n\n`);res.on('close',()=>S.klien.delete(k));return}
     if(req.method==='GET'){const v=get(p);const h={...CORS,'Content-Type':'application/json'};if(S.etag&&req.headers['x-firebase-etag'])h.ETag=tag(v);res.writeHead(200,h);return res.end(JSON.stringify(v))}
     const v=body?JSON.parse(body):null;
-    if(req.method==='PUT'){const im=req.headers['if-match'];if(im&&im!==tag(get(p))){S.log.push('412 '+p.join('/'));res.writeHead(412,{...CORS,ETag:tag(get(p))});return res.end(JSON.stringify(get(p)))}
+    if(req.method==='PUT'){const im=req.headers['if-match'];if(im&&u.searchParams.get('print')){S.log.push('400 '+p.join('/'));res.writeHead(400,{...CORS,'Content-Type':'application/json'});return res.end('{ "error" : "Mixing \'shallow\', querying parameters or \'print=silent\' and if-match or if-none-match is not supported." }')} /* perilaku Firebase asli */
+      if(im&&im!==tag(get(p))){S.log.push('412 '+p.join('/'));res.writeHead(412,{...CORS,ETag:tag(get(p))});return res.end(JSON.stringify(get(p)))}
       set(p,v);S.log.push('PUT '+p.join('/')+(im?' if-match':''));kirim('put','/'+p.join('/'),v)}
     if(req.method==='PATCH'){for(const k in v)set(p.concat(k.split('/')),v[k]);S.log.push('PATCH '+Object.keys(v).join(','));kirim('patch','/'+p.join('/'),v)}
     if(req.method==='DELETE'){set(p,null);kirim('put','/'+p.join('/'),null)}
