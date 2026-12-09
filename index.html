@@ -186,7 +186,9 @@ select:disabled{opacity:.5}
 .s62{font-size:8.09pt;text-align:left;vertical-align:middle;font-weight:700}
 .s63{font-size:7.28pt;text-align:left;vertical-align:middle;font-weight:700;font-style:italic}
 .s64{font-size:8.9pt;text-align:center;vertical-align:middle;text-decoration:underline}
-</style>
+</style><style id="v1109">/* v1.109 penanda fitur admin */
+html:not(.admOn) :is(#dup,#gdBan,#imp,#impRk,#impBw,#cocokNis,#rs,#rst,#snapPulih,[data-cd],[data-ka="hapus"],[data-ka="naik"],[data-ka="implama"],[data-ka="implxl"],[data-ka="xls"],[data-ka="salin"],[data-ka="tempel"],[data-pa="h"],[data-a="h"])::after{content:" 🔒"}
+.admCard{margin-bottom:12px}</style>
 <style id="v132">
 /* ===== v1.32 TEMA ANGKASA: kertas-potong berlapis + planet 3D (hanya aktif bila data-theme=angkasa) ===== */
 .themes button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;display:block;margin:auto}
@@ -907,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.108';
+const VERSI='v1.109';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -2956,6 +2958,27 @@ if(typeof window!=='undefined'&&verWeb()){
   setTimeout(cekVersi,4000);setInterval(cekVersi,5*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cekVersi()});
   window.addEventListener('online',()=>setTimeout(cekVersi,1500))}
+/* ===== v1.109 MODE ADMIN (tanpa Firebase Auth). Fitur yang bisa merusak data SEMUA guru hanya bisa dibuka dengan kata sandi admin.
+   Kata sandi disimpan sebagai hash (cyrb53); status admin berlaku per tab (sessionStorage) sampai tab ditutup atau Keluar admin.
+   Penjaga = pendengar klik fase capture di window: bila tombol cocok ADMIN_SEL dan bukan admin, minta sandi (prompt sinkron);
+   salah/batal = klik dihentikan sebelum sampai ke tombol. Ini pengaman tampilan, bukan keamanan server (repo dan alamat database publik). ===== */
+const ADMIN_H='f266aisnkb';
+function adminHash(s,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<s.length;i++){ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+let ADM_MEM=false;
+function adminOn(){try{return sessionStorage.getItem('btqAdmin')===ADMIN_H||ADM_MEM}catch(_){return ADM_MEM}}
+function adminMasuk(alasan){const p=prompt((alasan||'Fitur ini hanya untuk admin karena bisa mengubah data semua guru.')+'\n\nMasukkan kata sandi admin:');if(p==null)return false;
+  if(adminHash(String(p).trim().toLowerCase())===ADMIN_H){ADM_MEM=true;try{sessionStorage.setItem('btqAdmin',ADMIN_H)}catch(_){}try{toast('Mode admin aktif di tab ini.')}catch(_){}try{document.documentElement.classList.add('admOn')}catch(_){}return true}
+  alert('Kata sandi admin salah.');return false}
+function adminKeluar(){ADM_MEM=false;try{sessionStorage.removeItem('btqAdmin')}catch(_){}try{document.documentElement.classList.remove('admOn')}catch(_){}try{toast('Keluar dari mode admin.')}catch(_){}}
+const ADMIN_SEL='#dup,#gdBan,#imp,#impRk,#impBw,#cocokNis,#rs,#rst,#snapPulih,[data-cd],[data-ka="hapus"],[data-ka="naik"],[data-ka="implama"],[data-ka="implxl"],[data-ka="xls"],[data-ka="salin"],[data-ka="tempel"],[data-pa="h"],[data-a="h"]';
+if(typeof window!=='undefined'){
+  window.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest(ADMIN_SEL);if(!t||adminOn())return;if(!adminMasuk()){e.preventDefault();e.stopImmediatePropagation()}},true);
+  try{if(adminOn())document.documentElement.classList.add('admOn')}catch(_){}
+  /* kartu Admin di Pengaturan */
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#admTgl');if(!b)return;if(adminOn())adminKeluar();else adminMasuk('Masuk sebagai admin.');try{render()}catch(_){}})}
+{const vp=VIEWS.setelan;if(vp)VIEWS.setelan=function(){const h=vp.apply(this,arguments);const on=adminOn();
+  const kartu=`<div class="card admCard"><h3>Admin</h3><p class="mut">${on?'<b>Mode admin aktif di tab ini.</b> ':''}Fitur yang bisa mengubah data semua guru (hapus siswa, impor, gabung siswa ganda, pulihkan cadangan, naik kelas, tempel/salin kelas, reset) hanya bisa dipakai admin. Ditandai 🔒.</p><button class="btn ${on?'ghost':''}" id="admTgl">${on?'Keluar admin':'Masuk admin'}</button></div>`;const c=h.indexOf('</h1>');return c>=0?h.slice(0,c+5)+kartu+h.slice(c+5):kartu+h}}
 const ALAB=['Tajwid','Makhroj','Murojaah','Kelancaran','Tajwid','Makhroj','Menulis','Membaca'];
 async function ekspor(){if(!S.ks.length)return toast('Belum ada siswa untuk diekspor.');
   try{await loadX()}catch(_){return toast('Pustaka Excel gagal dimuat. Sambungkan internet sekali, lalu coba lagi.')}
@@ -3066,11 +3089,11 @@ const Cloud=(()=>{
   const kunci=id=>String(id).replace(/[.$#\[\]\/\s]/g,'_'),tidur=ms=>new Promise(r=>setTimeout(r,ms));
   const rawPut=DB.put,rawSave=DB.saveSiswa,rawSet=DB.set;
   let M={},base={},mKotor=true,ready=false,busy=false,kotor=false,st='mulai',es=null,tp,tr,trk,tu,tb,tbs,backoff=0,gen=0,tolakSudah=false;
-  const setOut=()=>{kelasSimpan();const o={...S.set};delete o.tema;delete o.kelasAktif;delete o.kls;delete o.gabung;KLS_CK.forEach(k=>delete o[k]);if(o.auto!==false)AUTO_OUT.forEach(k=>delete o[k]);return o};
+  const setOut=()=>{kelasSimpan();const o={...S.set};delete o.tema;delete o.kelasAktif;delete o.kls;delete o.gabung;delete o.hapus;KLS_CK.forEach(k=>delete o[k]);if(o.auto!==false)AUTO_OUT.forEach(k=>delete o[k]);return o};
   function lokal(){const L={};S.siswa.forEach(s=>{if(!s.id)s.id=newId();const k=kunci(s.id),{setoran,...core}=s;L[`siswa/${k}/core`]=J(core);
-    (setoran||[]).forEach(e=>{if(!e.id)e.id=newId();L[`siswa/${k}/setoran/${kunci(e.id)}`]=J(e)})});L.set=J(setOut());for(const k in (S.set.kls||{}))if(klsOk(k))L['kelas/'+k]=J(S.set.kls[k]);for(const k in (S.set.gabung||{}))L['gabung/'+kunci(k)]=J(S.set.gabung[k]);return L}
+    (setoran||[]).forEach(e=>{if(!e.id)e.id=newId();L[`siswa/${k}/setoran/${kunci(e.id)}`]=J(e)})});L.set=J(setOut());for(const k in (S.set.kls||{}))if(klsOk(k))L['kelas/'+k]=J(S.set.kls[k]);for(const k in (S.set.gabung||{}))L['gabung/'+kunci(k)]=J(S.set.gabung[k]);for(const k in (S.set.hapus||{}))L['hapus/'+kunci(k)]=J(S.set.hapus[k]);return L}
   function kosong(pre){if(pre==='')for(const k in M)delete M[k];else for(const k in M)if(k===pre||k.startsWith(pre+'/'))delete M[k]}
-  function isi(pre,d){if(typeof d==='string'){if(/^(siswa\/|kelas\/|gabung\/|set$)/.test(pre))M[pre]=d}else if(d&&typeof d==='object')for(const k in d)isi(pre?pre+'/'+k:k,d[k])}
+  function isi(pre,d){if(typeof d==='string'){if(/^(siswa\/|kelas\/|gabung\/|hapus\/|set$)/.test(pre))M[pre]=d}else if(d&&typeof d==='object')for(const k in d)isi(pre?pre+'/'+k:k,d[k])}
   function terapkan(path,data,mode){mKotor=true;const P=String(path||'/').replace(/^\/+|\/+$/g,'');
     if(mode==='put'){kosong(P);isi(P,data)}else if(data&&typeof data==='object')for(const k in data){const q=P?P+'/'+k:k;kosong(q);isi(q,data[k])}}
   /* v1.95: kesamaan SEMANTIK (nilai kosong '', null, {}, [] dianggap tidak ada) dan gabung 3 arah rekursif per field.
@@ -3085,17 +3108,24 @@ const Cloud=(()=>{
   function merge3(b,l,r){
     if(sama(l,r))return l;if(sama(l,b))return r;if(sama(r,b))return l;
     if(objP(l)&&objP(r)){const bb=objP(b)?b:{},o={};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const m=merge3(bb[k],l[k],r[k]);if(m!==undefined)o[k]=m}return o}
+    /* v1.109: array berubah di dua sisi. Isi sederhana (tahap, nilai) digabung per posisi; daftar objek (catatan) digabung tanpa kehilangan isi. */
+    if(Array.isArray(l)&&Array.isArray(r)){const bb=Array.isArray(b)?b:[];
+      if(l.concat(r,bb).every(x=>x==null||typeof x!=='object')){const o=[];for(let i=0;i<Math.max(l.length,r.length);i++){const m=merge3(bb[i],l[i],r[i]);o[i]=m===undefined?'':m}return o}
+      const ks=x=>JSON.stringify(nrm(x)),sb=new Set(bb.map(ks)),sl=new Set(l.map(ks));return l.concat(r.filter(x=>!sb.has(ks(x))&&!sl.has(ks(x))))}
     return kosongV(l)?r:l}
   function samaStr(a,b){if(typeof a!=='string'||typeof b!=='string')return false;try{return sama(JSON.parse(a),JSON.parse(b))}catch(_){return false}}
   /* gabung 3 arah: r(server) vs b(dasar) vs l(lokal). Server menang bila lokal belum berubah. v1.95: bila blob core berubah di dua sisi, digabung per field (merge3), bukan "lokal menang" untuk seluruh blob. */
-  function rekon(){if(!mKotor)return false;const L=lokal(),ps=[...new Set([...Object.keys(L),...Object.keys(base),...Object.keys(M)])].sort((a,b)=>(+/\/core$/.test(b))-(+/\/core$/.test(a)));let ubah=false;const lw=guardHapus(L,ps);
+  function rekon(){if(!mKotor)return false;const L=lokal(),ps=[...new Set([...Object.keys(L),...Object.keys(base),...Object.keys(M)])].sort((a,b)=>(+/\/core$/.test(b))-(+/\/core$/.test(a)));let ubah=false,kirimBalik=false;const lw=guardHapus(L,ps);
     for(const p of ps){const b=base[p],l=L[p];let r=M[p];if(r===b||l===r)continue;if(lw&&lw.has(p))continue;
-      if(l!==b){if(!/^siswa\/[^/]+\/core$/.test(p)||l===undefined||r===undefined)continue;
+      const lb=l===b||(l!==undefined&&b!==undefined&&samaStr(l,b)); /* v1.109: beda format saja (migrasi, urutan) = tidak berubah */
+      if(!lb){if(!/^siswa\/[^/]+\/core$/.test(p)||l===undefined||r===undefined)continue;
         let B={},Lo,R;try{B=b?JSON.parse(b):{};Lo=JSON.parse(l);R=JSON.parse(r)}catch(_){continue}
         if(sama(Lo,R))continue;const G=merge3(B,Lo,R);if(sama(G,Lo))continue;r=J(G)}
       {const mk=/^kelas\/([^/]+)$/.exec(p);if(mk){if(r!==undefined&&klsOk(mk[1]))try{S.set.kls||(S.set.kls={});S.set.kls[mk[1]]=JSON.parse(r);if(mk[1]===S.set.kelasAktif)kelasMuat();ubah=true}catch(_){}continue}}
       if(p==='set'){if(r!==undefined)try{klsTerap(r);ubah=true}catch(_){}continue}
       {const mg=/^gabung\/(.+)$/.exec(p);if(mg){S.set.gabung||(S.set.gabung={});if(r===undefined)delete S.set.gabung[mg[1]];else try{S.set.gabung[mg[1]]=JSON.parse(r)}catch(_){}ubah=true;continue}}
+      {const mh=/^hapus\/(.+)$/.exec(p);if(mh){S.set.hapus||(S.set.hapus={});if(r===undefined)delete S.set.hapus[mh[1]];else try{S.set.hapus[mh[1]]=JSON.parse(r)}catch(_){}ubah=true;continue}}
+      if(tolak.has(p)){kirimBalik=true;continue}
       const m=/^siswa\/([^/]+)\/(?:core|setoran\/(.+))$/.exec(p);if(!m)continue;const k=m[1];let s=S.siswa.find(x=>kunci(x.id)===k);
       if(m[2]===undefined){
         if(r===undefined){if(s){S.siswa.splice(S.siswa.indexOf(s),1);ubah=true}}
@@ -3106,7 +3136,9 @@ const Cloud=(()=>{
         else{let e;try{e=JSON.parse(r)}catch(_){continue}if(i>=0)s.setoran[i]=e;else s.setoran.push(e);ubah=true}}}
     if(ubah){S.siswa.forEach(s=>s.setoran&&s.setoran.sort((a,b)=>(a.t||0)-(b.t||0)));urutAZ();try{migrasi()}catch(_){}}
     try{if(gdNisan()){ubah=true;try{rawSet('pengaturan',S.set).catch(()=>{})}catch(_){}}}catch(_){}
-    base={...M};mKotor=false;return ubah}
+    base={...M};mKotor=false;
+    if(kirimBalik){ubah=true;setTimeout(()=>{try{toast('Ada siswa yang terhapus dari server tanpa catatan penghapusan; data di perangkat ini dikirim kembali agar tidak hilang.')}catch(_){}touch()},60)}
+    return ubah}
   const teks=()=>(st==='putus'||st==='offline')?(kotor?'Menunggu kirim':'Offline'):({ok:'Tersinkron',mulai:'Menghubungkan…',ditolak:'Server menolak'}[st]||'Tersinkron');
   function tampil(){if(typeof document==='undefined')return;const e=document.getElementById('saveInd');if(!e)return;const sib=(busy||kotor)&&st==='ok';
     e.classList.toggle('busy',sib);e.lastChild.textContent=sib?'Mengirim…':teks();const i=e.querySelector('i');if(i)i.style.background=st==='ok'||st==='mulai'?'':(st==='ditolak'?'#ef4444':'#f59e0b');
@@ -3117,7 +3149,7 @@ const Cloud=(()=>{
     const a=document.activeElement;if((a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||document.querySelector('dialog[open]')){tu=setTimeout(segarUI,2500);return}
     const y=window.scrollY;try{render()}catch(_){}window.scrollTo(0,y)}
   function pesanTolak(){if(tolakSudah)return;tolakSudah=true;try{toast('Server menolak akses. Atur Rules Firebase agar boleh dibaca dan ditulis. Data tetap aman di perangkat.')}catch(_){}}
-  function jadwal(){clearTimeout(trk);trk=setTimeout(()=>{if(!ready)return;let u=false;try{u=rekon()}catch(_){}if(u){simpanLokal();segarUI();touch()}simpanBase()},120)}
+  function jadwal(){clearTimeout(trk);trk=setTimeout(()=>{if(!ready)return;let u=false;try{u=rekon()}catch(_){}if(u){simpanLokal();segarUI();touch()}else{try{if(!busy&&Object.keys(selisih()).length)touch()}catch(_){}}simpanBase()},120)}
   function tutup(){clearTimeout(tb);if(es){try{es.close()}catch(_){}es=null}}
   function buka(){tutup();let mine;try{mine=es=new EventSource(BASE+'.json')}catch(_){return}
     mine.onopen=()=>{if(es!==mine)return;st='ok';backoff=0;tampil()};
@@ -3130,16 +3162,23 @@ const Cloud=(()=>{
      Cadangan harian seluruh data disimpan di server pada jalur terpisah (btq-cadangan/harian/<tanggal>, 30 hari); siswa/kelas yang dihapus dari aplikasi masuk btq-cadangan/sampah (30 hari).
      Memulihkan dari server hanya MENAMBAH yang hilang (siswa, setoran, pengaturan kelas), tidak menimpa data yang ada. */
   const ROOT=BASE.replace(/\/btq$/,''),CAD=ROOT+'/btq-cadangan',HARI30=30*864e5;
-  let tahan=null,tanya=0,tmCad=0;
+  let tahan=null,tanya=0,tmCad=0,tolak=new Set(),etagOk=true;
   const klon=v=>JSON.parse(JSON.stringify(v));
   function guardHapus(L,ps){
-    const c=[],o=[];let nl=0,no=0;const gb=new Set(Object.keys(S.set.gabung||{}).map(kunci));for(const p in M){const q=/^gabung\/(.+)$/.exec(p);if(q)gb.add(q[1])}
+    const c=[],o=[];let nl=0,no=0;const gb=new Set([...Object.keys(S.set.gabung||{}),...Object.keys(S.set.hapus||{})].map(kunci));for(const p in M){const q=/^(?:gabung|hapus)\/(.+)$/.exec(p);if(q)gb.add(q[1])}
+    tolak=new Set();
     for(const p in L){if(/\/core$/.test(p))nl++;else if(/\/setoran\//.test(p))no++}
     /* v1.105: penggabungan siswa ganda BUKAN penghapusan. Siswa yang hilang dari server tetapi masih punya kembaran (kelas sama, nama/NIS/NISN sama)
        yang masih ada di server dianggap hasil penggabungan: tidak ditahan, tidak ditanyakan. Tidak bergantung pada catatan gabung yang bisa terlambat tiba. */
     const kmb={},kembar=k=>{if(k in kmb)return kmb[k];let D;try{D=JSON.parse(base['siswa/'+k+'/core'])}catch(_){return kmb[k]=false}
       return kmb[k]=!!D&&S.siswa.some(X=>kunci(X.id)!==k&&M['siswa/'+kunci(X.id)+'/core']!==undefined&&gdKembar(X,D))};
-    for(const p of ps){const b=base[p];if(b===undefined||M[p]!==undefined||L[p]!==b)continue;{const q=/^siswa\/([^/]+)\//.exec(p);if(q&&(gb.has(q[1])||kembar(q[1])))continue}
+    /* v1.109: siswa yang dihapus di server TANPA catatan hapus/<id> atau gabung/<id> (perangkat lama, kecelakaan, pihak luar) tidak dihapus di sini:
+       data perangkat dikirim balik (tolak). Penghapusan resmi dari aplikasi v1.109 selalu mengirim catatan hapus/<id> dalam PATCH yang sama (atomik). */
+    const tolakK=new Set();
+    const lsb=p=>L[p]===base[p]||(L[p]!==undefined&&samaStr(L[p],base[p]));
+    for(const p of ps){const b=base[p];if(b===undefined||M[p]!==undefined||!lsb(p))continue;{const q=/^siswa\/([^/]+)\//.exec(p);if(q&&(gb.has(q[1])||kembar(q[1])))continue}
+      const qc=/^siswa\/([^/]+)\/core$/.exec(p);if(qc)tolakK.add(qc[1])}
+    for(const p of ps){const b=base[p];if(b===undefined||M[p]!==undefined||!lsb(p))continue;{const q=/^siswa\/([^/]+)\//.exec(p);if(q&&tolakK.has(q[1])){tolak.add(p);continue}if(q&&(gb.has(q[1])||kembar(q[1])))continue}
       if(/^siswa\/[^/]+\/core$/.test(p))c.push(p);else if(/^siswa\/[^/]+\/setoran\//.test(p))o.push(p)}
     const massal=c.length>=5||(nl>=3&&c.length>=nl)||o.length>=Math.max(30,Math.ceil(no*.3));
     if(!tahan&&!massal)return null;
@@ -3159,8 +3198,8 @@ const Cloud=(()=>{
         if(m){const s=S.siswa.find(x=>kunci(x.id)===m[1]);if(s){ns++;ada.push(s);kl[s.kelas]=(kl[s.kelas]||0)+1}}
         else if(/^siswa\/[^/]+\/setoran\//.test(p))nset++}
       const rinci=Object.keys(kl).sort().map(k=>k+': '+kl[k]+' siswa').join(', ')||'tidak ada siswa utuh';
-      let simpan=confirm('PERINGATAN KEAMANAN DATA\n\nServer meminta perangkat ini MENGHAPUS '+ns+' siswa dan '+nset+' setoran sekaligus ('+rinci+').\n\nBila ini DISENGAJA (mis. guru menjalankan "Hapus semua siswa" satu kelas), tekan Batal lalu konfirmasi.\nBila TIDAK disengaja, tekan OK: data di perangkat ini DIPERTAHANKAN dan dikirim kembali ke server (jika yang dihapus adalah siswa ganda hasil penggabungan, siswa ganda itu akan muncul lagi di semua perangkat).');
-      if(!simpan)simpan=!confirm('Yakin menerapkan penghapusan '+ns+' siswa dan '+nset+' setoran di perangkat ini? Salinan cadangan dibuat dulu dan bisa dipulihkan.');
+      let simpan=!adminOn()||confirm('PERINGATAN KEAMANAN DATA\n\nServer meminta perangkat ini MENGHAPUS '+ns+' siswa dan '+nset+' setoran sekaligus ('+rinci+').\n\nBila ini DISENGAJA (mis. guru menjalankan "Hapus semua siswa" satu kelas), tekan Batal lalu konfirmasi.\nBila TIDAK disengaja, tekan OK: data di perangkat ini DIPERTAHANKAN dan dikirim kembali ke server (jika yang dihapus adalah siswa ganda hasil penggabungan, siswa ganda itu akan muncul lagi di semua perangkat).');
+      if(!simpan)simpan=!confirm('(Admin) Yakin menerapkan penghapusan '+ns+' siswa dan '+nset+' setoran di perangkat ini? Salinan cadangan dibuat dulu dan bisa dipulihkan.');
       if(simpan){tahan=null;kotor=true;try{toast('Data di perangkat ini dipertahankan dan dikirim kembali ke server.')}catch(_){}touch();return}
       await cadangKv('cadanganSebelumHapusServer');
       try{sampah('penghapusan massal dari server (sebelum diterapkan)',ada)}catch(_){}
@@ -3271,17 +3310,64 @@ const Cloud=(()=>{
   async function dorong(){const g=gen;if(!ready||busy)return;if(typeof navigator!=='undefined'&&navigator.onLine===false){st='offline';tampil();return}
     busy=true;kotor=false;tampil();let lagi=false;
     try{let u=false;try{u=rekon()}catch(_){}if(u){simpanLokal();segarUI()}
-      const P=selisih(),ks=Object.keys(P).sort((a,b)=>(+b.startsWith('gabung/'))-(+a.startsWith('gabung/'))); /* v1.105: catatan gabung terkirim lebih dulu dari penghapusannya */
-      for(let i=0;i<ks.length;){const ch={};let n=0,sz=0;while(i<ks.length&&n<300&&sz<700000){const p=ks[i++];ch[p]=P[p];n++;sz+=(P[p]?P[p].length:4)+p.length}
+      catatHapus();
+      /* v1.109 urutan kirim: (1) catatan gabung/hapus + siswa BARU (belum ada di server) lewat PATCH; (2) siswa/kelas/pengaturan yang SUDAH ada di server
+         ditulis BERSYARAT (ambil nilai server terbaru, gabung per field, tulis dengan if-match ETag; bila didahului guru lain, ulang) sehingga
+         nilai guru lain tidak tertimpa walau koneksi live tertinggal; (3) setoran dan penghapusan lewat PATCH (penghapusan siswa selalu bersama catatannya). */
+      const P=selisih(),blob=p=>/^siswa\/[^/]+\/core$/.test(p)||/^kelas\//.test(p)||p==='set';
+      const awal=[],aman=[],akhir=[];for(const p of Object.keys(P)){if(/^(gabung|hapus)\//.test(p)||P[p]===null||(blob(p)&&M[p]===undefined&&base[p]===undefined))awal.push(p);else if(blob(p)&&P[p]!==null)aman.push(p);else akhir.push(p)}
+      const kirimP=async ks=>{for(let i=0;i<ks.length;){const ch={};let n=0,sz=0;while(i<ks.length&&n<300&&sz<700000){const p=ks[i++];ch[p]=P[p];n++;sz+=(P[p]?P[p].length:4)+p.length}
         const r=await fetch(BASE+'.json?print=silent',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(ch)});
-        if(g!==gen)return;
+        if(g!==gen)return false;
         if(!r.ok){if(r.status===401||r.status===403){st='ditolak';pesanTolak()}throw new Error('HTTP '+r.status)}
-        for(const p in ch){if(ch[p]===null){delete M[p];delete base[p]}else{M[p]=ch[p];base[p]=ch[p]}}}
+        for(const p in ch){if(ch[p]===null){delete M[p];delete base[p]}else{M[p]=ch[p];base[p]=ch[p]}}}return true};
+      if(!await kirimP(awal))return;
+      let lokalUbah=false;
+      for(let i=0;i<aman.length;i+=4){const hs=await Promise.all(aman.slice(i,i+4).map(p=>tulisAman(p,P[p])));if(g!==gen)return;hs.forEach((v,j)=>{if(v&&v!==P[aman[i+j]]&&terapLokal(aman[i+j],v))lokalUbah=true})}
+      if(lokalUbah){simpanLokal();segarUI()}
+      if(!await kirimP(akhir))return;
       if(st!=='ditolak')st='ok';backoff=0;simpanBase();lagi=kotor;
     }catch(e){if(g!==gen)return;if(st!=='ditolak')st=(typeof navigator!=='undefined'&&navigator.onLine===false)?'offline':'putus';kotor=true;backoff=Math.min(30000,(backoff||1000)*2);clearTimeout(tr);tr=setTimeout(dorong,backoff)}
     finally{busy=false;tampil();if(lagi&&g===gen)dorong()}}
   function touch(){kotor=true;tampil();clearTimeout(tp);tp=setTimeout(dorong,350)}
-  const pra=[];function siram(){for(const f of pra)try{f()}catch(_){}if(!ready||!kotor)return;try{rekon();const P=selisih(),b=JSON.stringify(P);if(Object.keys(P).length&&b.length<60000)fetch(BASE+'.json?print=silent',{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json'},body:b})}catch(_){}}
+  /* v1.109: tiap siswa yang hilang dari lokal tetapi masih ada di server (= dihapus di perangkat ini) diberi catatan hapus/<id> agar perangkat lain
+     menerimanya sebagai penghapusan resmi (bukan kecelakaan). */
+  function catatHapus(){const L=lokal();let ada=false;
+    for(const p in M){const m=/^siswa\/([^/]+)\/core$/.exec(p);if(!m||p in L)continue;if(tahan&&tahan.set.has(p))continue;const k=m[1];
+      if((S.set.hapus&&S.set.hapus[k])||(S.set.gabung&&S.set.gabung[k]))continue;let c={};try{c=JSON.parse(M[p])}catch(_){}
+      (S.set.hapus||(S.set.hapus={}))[k]={t:Date.now(),nama:c.nama||'',kelas:c.kelas||''};ada=true}
+    if(ada)try{rawSet('pengaturan',S.set).catch(()=>{})}catch(_){}}
+  /* v1.109: tulis bersyarat satu blob (siswa core / kelas / set). Mengembalikan nilai yang kini ada di server, atau null bila dilewati. */
+  async function tulisAman(p,l){const u=BASE+'/'+p+'.json';
+    for(let n=0;n<5;n++){let r;
+      try{r=await TT(u,etagOk?{headers:{'X-Firebase-ETag':'true'}}:{})}catch(e){if(etagOk&&e instanceof TypeError){etagOk=false;n--;continue}throw e}
+      let et=null;if(etagOk){et=r.headers.get('ETag');if(!et)etagOk=false}
+      const sv=await r.json();
+      if(sv==null&&base[p]!==undefined)return null; /* dihapus di server sesudah kita tahu: biarkan rekon yang memutuskan */
+      let val=l;
+      if(sv!=null&&sv!==base[p]&&sv!==l){try{val=J(merge3(base[p]?JSON.parse(base[p]):{},JSON.parse(l),JSON.parse(sv)))}catch(_){}}
+      if(sv!=null&&(sv===val||samaStr(sv,val))){M[p]=sv;base[p]=sv;return sv}
+      const h={'Content-Type':'application/json'};if(et)h['if-match']=et;
+      let w;try{w=await fetch(u+'?print=silent',{method:'PUT',headers:h,body:JSON.stringify(val)})}catch(e){if(et&&e instanceof TypeError){etagOk=false;n--;continue}throw e}
+      if(w.status===412)continue;
+      if(!w.ok){if(w.status===401||w.status===403){st='ditolak';pesanTolak()}throw new Error('HTTP '+w.status)}
+      /* tanpa ETag (browser tidak bisa membacanya): baca ulang sebentar kemudian; bila tulisan kita tertimpa guru lain yang membaca
+         sebelum kita menulis, perubahan kita (selisih terhadap sv) digabung lagi ke nilai server terbaru lalu ditulis ulang. */
+      if(!et){let dasar=sv,kita=val;
+        for(let v=0;v<3;v++){await tidur(350+Math.random()*450);let now;try{now=await(await TT(u)).json()}catch(_){break}
+          if(now==null||now===kita||samaStr(now,kita))break;
+          let g2;try{g2=J(merge3(dasar?JSON.parse(dasar):{},JSON.parse(kita),JSON.parse(now)))}catch(_){break}
+          if(samaStr(g2,now)){kita=now;break}
+          const w2=await fetch(u+'?print=silent',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(g2)});if(!w2.ok)break;dasar=now;kita=g2}
+        val=kita}
+      M[p]=val;base[p]=val;return val}
+    throw new Error('konflik tulis')}
+  /* terapkan hasil gabungan server ke data perangkat */
+  function terapLokal(p,v){let c;try{c=JSON.parse(v)}catch(_){return false}
+    const m=/^siswa\/([^/]+)\/core$/.exec(p);if(m){const s=S.siswa.find(x=>kunci(x.id)===m[1]);if(!s)return false;Object.keys(s).forEach(x=>{if(x!=='setoran')delete s[x]});Object.assign(s,c);if(!s.setoran)s.setoran=[];return true}
+    const mk=/^kelas\/([^/]+)$/.exec(p);if(mk){S.set.kls||(S.set.kls={});S.set.kls[mk[1]]=c;try{if(mk[1]===S.set.kelasAktif)kelasMuat()}catch(_){}return true}
+    if(p==='set'){try{klsTerap(v)}catch(_){}return true}return false}
+  const pra=[];function siram(){for(const f of pra)try{f()}catch(_){}if(!ready||!kotor)return;try{rekon();catatHapus();const P=selisih(),b=JSON.stringify(P);if(Object.keys(P).length&&b.length<60000)fetch(BASE+'.json?print=silent',{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json'},body:b})}catch(_){}}
   async function ambil(){const r=await fetch(BASE+'.json');if(r.status===401||r.status===403){st='ditolak';tampil();pesanTolak();throw new Error('ditolak')}if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
   async function cadangkan(){if(S.siswa.length)try{await DB.set('cadanganSebelumCloud',{tgl:new Date().toISOString(),pengaturan:S.set,siswa:S.siswa})}catch(_){}}
   /* perangkat baru yang bergabung: ambil pengaturan kelas dari server (jangan ditimpa bawaan lokal); semai juga dari blob 'set' lama yang masih memuat kls */
