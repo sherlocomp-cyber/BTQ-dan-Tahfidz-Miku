@@ -28,6 +28,9 @@ let gagal=0;const cek=(ok,m)=>{if(!ok)gagal++;console.log(ok?'LULUS':'GAGAL',m)}
   const t=await A.evaluate(()=>JSON.parse(JSON.stringify(S.siswa.filter(s=>/TIARA|RAFI/i.test(s.nama)))));
   const ti=t.find(s=>/TIARA/i.test(s.nama));
   cek(t.length===2&&ti.kelas==='3A'&&ti.surat[1]==='A'&&ti.surat[4]==='D','Tiara: 1 data di 3A, nilai kedua catatan utuh (surat 1-3 dan 4)');
+  // v1.113: pemulihan otomatis (dijalankan tiap aplikasi dibuka) TIDAK boleh mengembalikan siswa yang digabung lintas kelas
+  const pg=await A.evaluate(async()=>{const n=await Cloud.pulihGabung();return {n,j:S.siswa.filter(s=>/TIARA|RAFI/i.test(s.nama)).map(s=>s.id+':'+s.kelas).sort().join()}});
+  cek(pg.j.split(',').length===2,'pulihGabung tidak mengembalikan siswa yang digabung lintas kelas: '+pg.j);
   cek(t.find(s=>/RAFI/.test(s.nama)).kelas==='5B','Rafi dipertahankan di 5B');
   await tunggu(1500);
   const sv=await B.evaluate(()=>S.siswa.filter(s=>/TIARA|RAFI/i.test(s.nama)).length);
