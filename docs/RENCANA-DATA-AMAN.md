@@ -26,3 +26,8 @@ Tujuan dari pengguna: aplikasi dipakai beberapa guru bersamaan di kelas berbeda;
 - Guru yang lama offline lalu terhubung setelah ada penghapusan massal yang sah juga ditanya sekali; pilih Batal lalu konfirmasi bila memang disengaja.
 - Belum ada autentikasi per guru (butuh Firebase Auth); belum ada ekspor otomatis ke luar server.
 - Uji otomatis (server tiruan, Chromium): `rem` total, hapus kecil, cadangan harian, sampah, pulihkan hanya-menambah, terapkan setelah dua konfirmasi. Belum diuji di HP nyata dengan dua guru sungguhan.
+
+## v1.110 — ganda beda kelas & pemulihan nilai
+- Detektor ganda kini juga mencari siswa yang sama di kelas berbeda (4A/4B). Siswa utama = data terbanyak (`gdSkor`); nilai kedua catatan digabung tanpa membuang apa pun (`gdGabung`), catatan gabung tersinkron seperti biasa.
+- Pemulihan nilai hilang dari cadangan di HP (`snapHarian` 7 hari, `cadanganSebelumCloud`, `cadanganGabungSiswa`) dengan pencocokan yang tidak salah mengisi anak bernama sama di kelas lain.
+- Uji: `tests/tlintas.js`.

@@ -909,7 +909,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.109';
+const VERSI='v1.110';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -1019,7 +1019,8 @@ const VIEWS={
   <p><b>Setoran</b> – centang Selesai pada tahfidz otomatis mengisi ayat terakhir surat; ayat otomatis terisi ayat terakhir yang disetor (tombol −, +1, +3 menggeser ayat); geser layar ke kiri/kanan untuk pindah siswa.</p>
   <p><b>Setoran harian</b> – siswa tampil berurutan otomatis (belum pernah setor dulu, lalu yang terlama belum setor; yang sudah setor hari itu paling akhir; tombol Urutan untuk kembali ke nomor absen). Pilih Tahfidz/BTQ, isi juz lalu surat dan ayat muncul otomatis. Simpan, dan posisi terakhir langsung masuk kolom Pencapaian di rapor. Salah simpan? Ketuk Urungkan di notifikasi yang muncul sekitar 7 detik. Siswa yang tidak setor dicatat lewat pilihan “Tidak setor…” di bagian Lainnya (Sakit, Izin, dll.): ditandai ✗ di daftar dan dilewati di antrean; menyimpan setoran membatalkan catatannya.</p>
   <p><b>Keterangan &amp; koordinator BTQ</b> – di Setoran satu per satu (Tahfidz dan BTQ), bagian Lainnya memuat Keterangan yang bisa diisi dari dropdown Kelancaran (Lancar, Cukup lancar, Kurang lancar, Terbata-bata), catatan cepat yang diketuk (Tajwid, Makhroj, dll.), dan/atau ketikan sendiri; semuanya digabung dan muncul di Riwayat serta kolom Keterangan di Rekap bulan (hanya keterangan terbaru yang tampil; Rekap Harian juga memuatnya, dan bila hari itu tidak diisi keterangan maka yang muncul keterangan terakhir yang pernah diisi lengkap dengan tanggalnya, termasuk di teks Salin/Bagikan. Sakit/Izin dst. tetap dihitung di kolom Keterangan Rekap bulan). Di BTQ, pilihan "Setelah setoran ini" punya tiga isi: Lancar, Ulang lagi (belum lancar), dan Koordinator (status Setor ke Koordinator di Rekap); hanya satu yang bisa dipilih. </p>
-  <p><b>Siswa ganda</b> – bila satu siswa tercatat dua kali di kelas yang sama (nama sama, atau NIS/NISN asli sama dan namanya mirip; NIS '-' atau '0' tidak dihitung), halaman Siswa menampilkan peringatan kuning. Ketuk <i>Periksa &amp; gabungkan</i> (atau menu ⋯ › Gabungkan siswa ganda…): data ganda digabung ke satu siswa utama, setoran dan nilai dari keduanya disatukan tanpa ada yang dibuang; data ganda yang kosong cukup dihapus. Siswa yang dulu salah tergabung (NIS/NISN '-' atau '0') dikembalikan otomatis saat aplikasi tersambung ke server. Bila nilai yang sama berisi beda di kedua data, nilai siswa utama dipakai dan perbedaannya ditampilkan. Bisa diurungkan.</p>
+  <p><b>Siswa ganda</b> – bila satu siswa tercatat dua kali di kelas yang sama atau di kelas berbeda (mis. 4A dan 4B; yang dipertahankan data terbanyak) (nama sama, atau NIS/NISN asli sama dan namanya mirip; NIS '-' atau '0' tidak dihitung), halaman Siswa menampilkan peringatan kuning. Ketuk <i>Periksa &amp; gabungkan</i> (atau menu ⋯ › Gabungkan siswa ganda…): data ganda digabung ke satu siswa utama, setoran dan nilai dari keduanya disatukan tanpa ada yang dibuang; data ganda yang kosong cukup dihapus. Siswa yang dulu salah tergabung (NIS/NISN '-' atau '0') dikembalikan otomatis saat aplikasi tersambung ke server. Bila nilai yang sama berisi beda di kedua data, nilai siswa utama dipakai dan perbedaannya ditampilkan. Bisa diurungkan.</p>
+  <p><b>Mode admin</b> – fitur yang bisa mengubah data semua guru (hapus, impor, gabung siswa ganda, pulihkan, naik kelas, tempel/salin kelas, reset) ditandai 🔒 dan meminta kata sandi admin. Masuk lewat Pengaturan › Admin; berlaku di tab itu saja sampai ditutup.</p>
   <p><b>Mundurkan &amp; halaman</b> – di Setoran satu per satu, tombol "Mundurkan (belum siap)" di bagian Lainnya memindahkan siswa ke belakang antrean (tandanya ⏭; ketuk "Batal mundur" atau Urungkan untuk mengembalikan). Di BTQ Iqra, tombol − dan + di bawah Halaman (1–32) menggeser satu halaman; di bawah Baris ada +2, +4 (maksimal 8) dan Selesai (baris 1–8). Untuk menurunkan baris, pilih dari dropdown.</p>
   <p><b>Pindah surat cepat</b> – di Setoran Tahfidz, tombol − surat dan + surat di bawah pilihan Surat berpindah ke surat sebelumnya/berikutnya dalam juz yang dipilih (ayat dan Selesai dikosongkan).</p>
   <p><b>Tahap di Setoran</b> – pada Setoran Tahfidz buka Lainnya lalu pilih "Per tahap" untuk mencatat Tahap I–V (centang Selesai bila tuntas; nilai tahap opsional, masuk ke Input Nilai › Tahapan Juz 30). Posisi tahap tampil di Rekap, mis. "Tahap 4 (belum selesai)".</p>
@@ -2862,6 +2863,18 @@ function gdCari(){const G=[],per={};S.siswa.forEach(s=>{if(klsSis(s.kelas))(per[
     const g={};L.forEach((s,i)=>(g[f(i)]||(g[f(i)]=[])).push(s));
     Object.values(g).filter(x=>x.length>1).forEach(x=>{x.sort((a,b)=>gdSkor(b)-gdSkor(a)||(b.nis?1:0)-(a.nis?1:0)||String(a.id).localeCompare(String(b.id)));G.push({kelas:k,L:x})})}
   return G}
+/* v1.110: siswa SAMA yang tercatat di kelas BERBEDA (mis. 4A dan 4B). Nama sama setelah dinormalkan, atau NIS/NISN asli sama DAN nama yang satu
+   memuat yang lain. Siswa utama = data terbanyak (gdSkor); kelasnya yang dipertahankan. Kelompok yang berisi duplikat satu kelas ikut di sini
+   (gdSemua membuang kelompok satu-kelas yang anggotanya sudah ada di kelompok lintas, agar tidak digabung dua kali). */
+function gdKembarLintas(a,b){if(!a||!b||a===b||a.kelas===b.kelas)return false;const x=gdKunci(a.nama),y=gdKunci(b.nama);if(!x||!y)return false;if(x===y)return true;
+  const sm=k=>{const u=gdIdSah(a[k]);return !!u&&u===gdIdSah(b[k])};if(!(sm('nis')||sm('nisn')))return false;
+  const muat=(u,v)=>(' '+v+' ').includes(' '+u+' ');return muat(x,y)||muat(y,x)}
+function gdCariLintas(){const L=S.siswa.filter(s=>klsSis(s.kelas)),p=L.map((_,i)=>i),f=i=>p[i]===i?i:(p[i]=f(p[i]));
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(gdKembar(L[i],L[j])||gdKembarLintas(L[i],L[j]))p[f(j)]=f(i);
+  const g={};L.forEach((s,i)=>(g[f(i)]||(g[f(i)]=[])).push(s));const G=[];
+  Object.values(g).filter(x=>x.length>1&&new Set(x.map(s=>s.kelas)).size>1).forEach(x=>{x.sort((a,b)=>gdSkor(b)-gdSkor(a)||(b.nis?1:0)-(a.nis?1:0)||String(a.id).localeCompare(String(b.id)));G.push({kelas:x[0].kelas,L:x,lintas:true})});
+  return G.sort((a,b)=>a.L[0].nama.localeCompare(b.L[0].nama))}
+function gdSemua(){const li=gdCariLintas(),id=new Set(li.flatMap(g=>g.L.map(s=>s.id)));return gdCari().filter(g=>!g.L.some(s=>id.has(s.id))).concat(li)}
 /* isi a dari b tanpa membuang apa pun; konflik dicatat di kf */
 function gdIsi(a,b,path,kf){if(gdKos(b))return a;if(gdKos(a)&&!(path==='kel'))return gdKlon(b);
   if(GD_LIST[path]&&Array.isArray(a)&&Array.isArray(b)){const key=GD_LIST[path],o=a.slice(),ada=new Set(a.map(key));b.forEach(x=>{const q=key(x);if(!ada.has(q)){o.push(gdKlon(x));ada.add(q)}});return o}
@@ -2894,7 +2907,7 @@ function gdNisan(){const N=S.set.gabung;if(!N||!S.siswa.length)return false;cons
     for(const D of S.siswa.slice()){const n=N[kk(D.id)];if(!n||!n.ke)continue;
       let ke=n.ke,lompat=0;while(N[kk(ke)]&&N[kk(ke)].ke&&lompat++<10)ke=N[kk(ke)].ke;
       const P=S.siswa.find(s=>s.id===ke);if(!P||P===D)continue;
-      if(!gdKembar(P,D)){gdLepas(P,D,kk(D.id));ubah=true;continue}
+      if(!gdKembar(P,D)&&!gdKembarLintas(P,D)){gdLepas(P,D,kk(D.id));ubah=true;continue}
       gdGabung(P,D);S.siswa.splice(S.siswa.indexOf(D),1);try{S.sel.delete(D.id)}catch(_){}ada=ubah=true}
     if(!ada)break}
   try{if(gdNisanNama())ubah=true}catch(_){}
@@ -2917,19 +2930,20 @@ function gdNisanNama(){const N=S.set.gabung;if(!N)return false;const kn=new Set(
     R.forEach(D=>{gdGabung(P,D);S.siswa.splice(S.siswa.indexOf(D),1);try{S.sel.delete(D.id)}catch(_){}
       N[String(D.id).replace(/[.$#\[\]\/\s]/g,'_')]={ke:P.id,t:Date.now(),nama:P.nama,kelas:g.kelas};ubah=true})}
   return ubah}
-function gdDialog(){const G=gdCari();if(!G.length)return toast('Tidak ada nama siswa ganda.');
+function gdDialog(){const G=gdSemua();if(!G.length)return toast('Tidak ada nama siswa ganda.');
   const ringkas=s=>{const st=(s.setoran||[]).length,sk=gdSkor(s)-10*st;return sk||st?`${st} setoran, ${sk} isian nilai`:'<b class="gdKos">kosong</b>'};
+  const sama=g=>g.L.every(s=>gdKunci(s.nama)===gdKunci(g.L[0].nama))&&(!g.lintas||new Set(g.L.map(s=>klsT(s.kelas))).size===1);
   const d=document.createElement('dialog');
   d.innerHTML=`<form method="dialog" class="dlg gdDlg"><h3>Gabungkan siswa ganda</h3>
-  <p class="mut">Nama sama (atau NIS/NISN sama) dalam satu kelas. Data ganda digabung ke siswa <b>utama</b> (yang datanya paling banyak); setoran dan nilai tidak ada yang dibuang. Data ganda yang kosong cukup dihapus.</p>
-  <div class="gdL">${G.map((g,i)=>`<label class="gdG"><input type="checkbox" data-g="${i}" ${g.L.every(s=>gdKunci(s.nama)===gdKunci(g.L[0].nama))?'checked':''}><span><b>${esc(g.L[0].nama)}</b> <span class="mut">Kelas ${esc(g.kelas)} · ${g.L.length} data</span>${g.L.every(s=>gdKunci(s.nama)===gdKunci(g.L[0].nama))?'':' <b class="gdKos">nama berbeda, pastikan orangnya sama</b>'}
-  ${g.L.map((s,j)=>`<small>${j?'↳ digabung':'★ utama'}: ${esc(s.nama)}${s.nis?' · NIS '+esc(s.nis):''} · ${ringkas(s)}</small>`).join('')}</span></label>`).join('')}</div>
+  <p class="mut">Nama sama (atau NIS/NISN sama) dalam satu kelas, atau tercatat di kelas berbeda (mis. 4A dan 4B). Kelompok beda kelas memakai kelas siswa utama. Data ganda digabung ke siswa <b>utama</b> (yang datanya paling banyak); setoran dan nilai tidak ada yang dibuang. Data ganda yang kosong cukup dihapus.</p>
+  <div class="gdL">${G.map((g,i)=>`<label class="gdG"><input type="checkbox" data-g="${i}" ${sama(g)?'checked':''}><span><b>${esc(g.L[0].nama)}</b> <span class="mut">${g.lintas?'BEDA KELAS: '+[...new Set(g.L.map(s=>s.kelas))].join(' / ')+' → dipertahankan di '+esc(g.kelas):'Kelas '+esc(g.kelas)} · ${g.L.length} data</span>${sama(g)?'':' <b class="gdKos">'+(g.L.every(s=>gdKunci(s.nama)===gdKunci(g.L[0].nama))?'beda tingkat kelas, pastikan orangnya sama':'nama berbeda, pastikan orangnya sama')+'</b>'}
+  ${g.L.map((s,j)=>`<small>${j?'↳ digabung':'★ utama'}: ${esc(s.nama)} · kelas ${esc(s.kelas)}${s.nis?' · NIS '+esc(s.nis):''} · ${ringkas(s)}</small>`).join('')}</span></label>`).join('')}</div>
   <div class="row"><button class="btn" value="ok">Gabungkan yang dicentang</button><button class="btn ghost" value="x" formnovalidate>Batal</button></div></form>`;
   const f=d.querySelector('form');
   f.onsubmit=e=>{if(e.submitter.value!=='ok')return;const pil=[...f.querySelectorAll('[data-g]:checked')].map(x=>G[+x.dataset.g]);if(!pil.length){e.preventDefault();return toast('Centang minimal satu.')}setTimeout(()=>gdJalankan(pil),0)};
   d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
-{const vs=VIEWS.siswa;VIEWS.siswa=function(){const h=vs.apply(this,arguments);let n=0;try{n=gdCari().filter(g=>g.kelas===S.set.kelasAktif).length}catch(_){}
-  return n?`<div class="gdBan">⚠ Ada ${n} nama siswa ganda di kelas ini. <button class="sm" id="gdBan">Periksa &amp; gabungkan</button></div>`+h:h}}
+{const vs=VIEWS.siswa;VIEWS.siswa=function(){const h=vs.apply(this,arguments);let n=0;try{n=gdSemua().filter(g=>g.L.some(s=>s.kelas===S.set.kelasAktif)).length}catch(_){}
+  return n?`<div class="gdBan">⚠ Ada ${n} nama siswa ganda (termasuk beda kelas) di kelas ini. <button class="sm" id="gdBan">Periksa &amp; gabungkan</button></div>`+h:h}}
 /* ===== EKSPOR LEGER (format sama dengan sheet 'ledger 30', bisa diimpor ulang) ===== */
 /* ===== v1.107 PAKSA MUAT ULANG BILA ADA VERSI BARU (hanya halaman web, bukan APK).
    Tiap 5 menit, saat aplikasi kembali dilihat, dan saat online: index.html di server diambil tanpa cache, VERSI-nya dibandingkan.
@@ -3415,7 +3429,7 @@ const Cloud=(()=>{
     {const si=$('#snapInfo');if(si)DB.get(SNAP_K).then(a=>{const x=(Array.isArray(a)?a:[]).map(y=>y.tgl).sort().reverse();si.textContent=x.length?'Cadangan otomatis di perangkat ini: '+x.join(', ')+' (maks '+SNAP_MAX+' hari).':'Cadangan otomatis di perangkat ini: belum ada (dibuat sekali sehari saat aplikasi dibuka).'}).catch(()=>{})}
     const sp=$('#snapPulih');if(sp)sp.onclick=async()=>{const r0=await snPulihkan(false);
       if(!r0.n)return toast(r0.sumber?'Tidak ada field kosong yang bisa diisi dari cadangan otomatis.':'Belum ada cadangan otomatis di perangkat ini.');
-      if(!confirm('Cadangan otomatis menemukan '+r0.n+' isian pada '+r0.siswa+' siswa yang kosong sekarang. Isi field kosong tersebut? (Nilai yang sudah terisi tidak diubah; isian yang sengaja dikosongkan akan ikut terisi kembali.)'))return;
+      if(!confirm('Cadangan otomatis menemukan '+r0.n+' isian pada '+r0.siswa+' siswa yang kosong sekarang:\n'+r0.nama.slice(0,15).join(', ')+(r0.nama.length>15?' dan '+(r0.nama.length-15)+' lainnya':'')+'.\n\nIsi field kosong tersebut? (Nilai yang sudah terisi tidak diubah; isian yang sengaja dikosongkan akan ikut terisi kembali.)'))return;
       const r=await snPulihkan(true);render();toast('Dipulihkan: '+r.n+' isian pada '+r.siswa+' siswa. Dikirim ke server otomatis.')}}}
 /* ===== v1.28: SETORAN PER KELOMPOK (daftar satu layar) + teks status simpan ===== */
 {
@@ -3640,15 +3654,19 @@ function snIsi(dst,src,tulis){let n=0;if(!src||typeof src!=='object'||Array.isAr
   return n}
 function snHitung(o){let n=0;for(const k of Object.keys(o)){const v=o[k];if(snKosong(v))continue;n+=(v&&typeof v==='object'&&!Array.isArray(v))?snHitung(v):1}return n}
 const snNorm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
-function snCari(a,x){return a.find(s=>s.id&&s.id===x.id)||(x.nis&&a.find(s=>s.nis&&String(s.nis)===String(x.nis)))||a.find(s=>snNorm(s.nama)&&snNorm(s.nama)===snNorm(x.nama))}
+function snCari(a,x){const r=a.find(s=>s.id&&s.id===x.id);if(r)return r;
+  const u=gdIdSah(x.nis)||gdIdSah(x.nisn);if(u){const m=a.filter(s=>(gdIdSah(s.nis)===u||gdIdSah(s.nisn)===u)&&gdKunci(s.nama)&&(gdKunci(s.nama)===gdKunci(x.nama)||' '.concat(gdKunci(s.nama),' ').includes(' '+gdKunci(x.nama)+' ')||' '.concat(gdKunci(x.nama),' ').includes(' '+gdKunci(s.nama)+' ')));if(m.length)return m[0]}
+  /* v1.110: pencocokan nama hanya bila kelas sama atau namanya satu-satunya (bukan dua anak bernama sama di kelas lain) */
+  const n=snNorm(x.nama);if(!n)return null;const m=a.filter(s=>snNorm(s.nama)===n);return m.find(s=>s.kelas===x.kelas)||(m.length===1?m[0]:null)}
 /* sumber: cadangan harian (terbaru dulu) lalu 'cadanganSebelumCloud' */
 async function snSumber(){const r=[];try{const a=(await DB.get(SNAP_K))||[];if(Array.isArray(a))a.slice().sort((x,y)=>x.tgl<y.tgl?1:-1).forEach(x=>x&&Array.isArray(x.siswa)&&r.push({nama:'cadangan '+x.tgl,siswa:x.siswa}))}catch(_){}
   try{const c=await DB.get('cadanganSebelumCloud');if(c&&Array.isArray(c.siswa))r.push({nama:'cadangan sebelum tersambung server'+(c.tgl?' ('+String(c.tgl).slice(0,10)+')':''),siswa:c.siswa})}catch(_){}
+  try{const g=await DB.get('cadanganGabungSiswa');if(g&&Array.isArray(g.siswa))r.push({nama:'cadangan sebelum digabung'+(g.tgl?' ('+String(g.tgl).slice(0,10)+')':''),siswa:g.siswa})}catch(_){}
   return r}
-async function snPulihkan(tulis){const src=await snSumber();let n=0,sis=new Set();const tgt=tulis?S.siswa:snKlon(S.siswa); /* uji-coba bekerja pada salinan agar hitungan sama dengan hasil nyata */
-  for(const sm of src)for(const x of sm.siswa){const d=snCari(tgt,x);if(!d)continue;const k=snIsi(d,x,true);if(k){n+=k;sis.add(d.id)}}
+async function snPulihkan(tulis){const src=await snSumber();let n=0,sis=new Set();const nm2=[];const tgt=tulis?S.siswa:snKlon(S.siswa); /* uji-coba bekerja pada salinan agar hitungan sama dengan hasil nyata */
+  for(const sm of src)for(const x of sm.siswa){const d=snCari(tgt,x);if(!d)continue;const k=snIsi(d,x,true);if(k){n+=k;if(!sis.has(d.id))nm2.push(d.nama+' ('+d.kelas+')');sis.add(d.id)}}
   if(tulis&&n){S.siswa.forEach(s=>{if(!s.id)s.id=newId()});try{migrasi()}catch(_){}svAll()}
-  return {n,siswa:sis.size,sumber:src.length}}
+  return {n,siswa:sis.size,sumber:src.length,nama:nm2}}
 Cloud.sebelumSiram(ujFlush);
 /* v1.98: kartu Cadangan & sampah di server (hanya menambah yang hilang) */
 {const sb=VIEWS.setelan;VIEWS.setelan=function(){return sb()+`<div class="card" style="margin-top:14px"><h3>Cadangan &amp; sampah di server</h3><p class="mut">Tiap hari aplikasi menyimpan salinan seluruh data ke server (30 hari terakhir). Siswa atau kelas yang dihapus dari aplikasi masuk Sampah selama 30 hari. Memulihkan hanya MENAMBAH yang hilang (siswa, setoran, pengaturan kelas); data yang ada tidak ditimpa dan salinan perangkat dibuat dulu.</p><button class="btn" id="cdList">Lihat cadangan &amp; sampah di server</button><div id="cdBox" style="margin-top:12px"></div></div>`}}
@@ -3794,6 +3812,7 @@ open('aplikasi-btq-tahfidz-final.html','w',encoding='utf-8').write(t)
 <script type="text/plain" id="proyek-handoff">
 # HANDOFF — sesi 47
 ## Ringkas
+- Catatan sesi 62: v1.110 (1) Siswa SAMA di kelas BEDA (4A/4B): gdKembarLintas + gdCariLintas + gdSemua (gdDialog dan banner memakai gdSemua; kelompok satu-kelas yang anggotanya ada di kelompok lintas dibuang agar tidak digabung dua kali). Nama sama setelah gdKunci, atau NIS/NISN asli sama DAN nama saling memuat. Siswa utama = gdSkor tertinggi (data terbanyak), kelasnya yang dipertahankan; dicentang otomatis hanya bila nama identik dan satu tingkat (mis. 3A/3B); beda tingkat (1A/4A) tidak dicentang. gdNisan tidak lagi membatalkan catatan gabung lintas kelas. (2) Pemulihan nilai hilang: snSumber juga membaca cadanganGabungSiswa; snCari lebih ketat (id, lalu NIS/NISN asli+nama, lalu nama hanya bila kelas sama atau nama itu satu-satunya) agar anak bernama sama di kelas lain tidak terisi; dialog Pulihkan menyebut nama siswa. Uji: tests/tlintas.js (11 skenario) + tmulti.js tetap lulus (ETag dan NOETAG).
 - Catatan sesi 61: v1.107 (1) Cloud.pulihGabung (+pulihTerap): sekali per pemuatan (15 dtk setelah ready, sebelum cadangHarian) mengembalikan siswa yang salah tergabung di v1.103–v1.105 (v1.108: juga dari kv snapHarian dan sampahTunda di perangkat; tetap jalan bila btq-cadangan ditolak Rules), dari Sampah berlabel 'siswa ganda sebelum digabung' + cadangan harian 10 hari + kv cadanganGabungSiswa. Syarat: tidak ada di perangkat, tidak ada gdKembar di kelasnya, dan ada bukti tergabung (catatan gabung untuk id-nya / setorannya dipegang siswa lain / anggota entri Sampah gabung yang anggota lainnya masih ada). Setorannya dikeluarkan dari penampung per id; catatan gabung dihapus; alert menyebut nama. (2) cekVersi: hanya web (bukan Capacitor), tiap 5 menit + visibilitychange + online, ambil index.html no-store, bandingkan VERSI; bila lebih baru, layar penuh #verBaru menutup aplikasi lalu location.replace dengan ?v= (dibersihkan saat boot); pengaman putaran sessionStorage verCoba. Perangkat yang masih v1.106 ke bawah belum punya cekVersi: tutup/buka ulang sekali.
 - Catatan sesi 60: v1.106 Banyak siswa hilang setelah digabung. Akar masalah: gdCari (union-find) mengelompokkan per NIS/NISN apa adanya, jadi NIS/NISN pengisi '-'/'0' atau hasil salin ke bawah di Excel membuat siswa BERBEDA satu kelompok lalu digabung; gdNisanNama lalu menggabung seluruh kelompok otomatis tanpa tanya. Perbaikan: gdIdSah (>=5 angka, bukan angka kembar semua) + gdKembar (kelas sama dan nama sama, atau NIS/NISN asli sama DAN nama yang satu memuat yang lain) dipakai di gdCari dan guardHapus; gdNisanNama hanya menggabung anggota yang namanya sama dengan catatan; gdNisan membatalkan catatan gabung yang bukan kembaran (gdLepas: hapus catatan, keluarkan setoran milik siswa itu dari siswa utama per id) sehingga siswa yang dikembalikan dari Sampah 'siswa ganda sebelum digabung' tidak digabung ulang; dialog: kelompok bernama beda tidak dicentang otomatis. Nilai (bukan setoran) yang terlanjur tersalin ke kolom kosong siswa utama TIDAK dikeluarkan otomatis.
 - Catatan sesi 59: v1.105 Siswa ganda muncul lagi + dialog 'penghapusan N siswa' di semua perangkat setelah penggabungan. Akar masalah: (1) guardHapus menganggap penghapusan massal data ganda hasil gabung sebagai kecelakaan bila catatan gabung belum/tidak tiba (perangkat lama), dan tombol OK di dialog pertama MENGIRIM BALIK siswa ganda; (2) gdNisan hanya mengenali id lama, sedangkan impor/input memakai pencocokan nama nm() yang lebih ketat daripada gdKunci, sehingga siswa ganda ber-id baru lolos. Perbaikan: guardHapus melewati siswa yang masih punya kembaran (kelas sama, nama/NIS/NISN sama) di server; gdNisanNama() menggabung ulang kelompok ganda yang namanya tercatat di S.set.gabung (nama+kelas); impor kelas lama, impor Rekap, tempel, dan cek() memakai gdKunci (+ NIS/NISN kembar ditolak); dorong() mengirim gabung/ lebih dulu; teks dialog diperjelas. Perangkat versi lama tidak terbantu kode ini: muat ulang/perbarui APK semua guru.
