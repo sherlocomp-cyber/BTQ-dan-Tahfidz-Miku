@@ -1,0 +1,57 @@
+/* ===== v1.8: RAPOR JUZ 29-1 ===== */
+function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=R.aspek||{},T=R.tahap||[],E=esc,
+  pcv=(a,b)=>{const q=a&&(a.raw||a.status)?a:b;return q?(q.raw||pcText(q)):''},
+  tr=(h,c,x)=>`<tr style="height:${h}mm"${x||''}>${c}</tr>`,
+  td=(c,v,cs)=>`<td class="${c}"${cs>1?` colspan="${cs}"`:''}>${v===''||v==null?'':`<span>${E(v)}</span>`}</td>`,
+  W=178,tiga=juzTiga(j),nb=tiga.length,bw=W/nb,
+  bl=tiga.map(jj=>juzSurat(jj).map(x=>({n:x.n,nm:SN[x.n-1]+(x.lo>1||x.hi<NS[x.n-1]?` (${x.lo}–${x.hi})`:''),v:((s.nj&&s.nj[jj])||{})[x.n]||''}))),
+  mx=Math.max(...bl.map(b=>b.length)),
+  cg=(a)=>`<colgroup>${a.map(w=>`<col style="width:${w}mm">`).join('')}</colgroup>`,
+  tbl=(cols,rows)=>`<table class="rp">${cg(cols)}${rows}</table>`;
+  const ttl=tbl([W],tr(5.6,`<td class="s1"><span>LAPORAN HASIL BELAJAR AKHIR SEMESTER BTQ - TAHFIDZ</span></td>`)+tr(5.6,`<td class="s1"><span>${E('TAHUN PELAJARAN '+m.tp)}</span></td>`)).replace('<table class="rp">','<table class="rp" style="margin-bottom:3mm">');
+  const id=tbl([31,20,4,56,20,4,43],
+    tr(6,td('s2','')+td('s2','NAMA')+td('s3',':')+td('s5',s.nama)+td('s2','KELAS')+td('s3',':')+td('s5',m.kelas))+
+    tr(6,td('s2','')+td('s2','NIS/NISN')+td('s3',':')+td('s5',(s.nis||'')+' / '+(s.nisn||''))+td('s2','SEMESTER')+td('s3',':')+td('s5',m.semester))+
+    tr(6,td('s2','')+td('s2','Target')+td('s3',':')+td('s5',m.target,4))).replace('<table class="rp">','<table class="rp" style="margin-bottom:2mm">');
+  const cA=[];bl.forEach(()=>cA.push(6,bw-22,16));
+  let ra=tr(4.6,`<td class="rj-b rj-sec" style="border:0" colspan="${nb*3}"><span>A.  ${E("TAHFIDZ AL-QUR'AN JUZ "+tiga.join(', ').replace(/, (\d+)$/,' & $1'))}</span></td>`);
+  ra+=tr(5,tiga.map((jj,i)=>`<td class="rj-b rj-g${i?' rj-bl':' rj-bl'} rj-br" colspan="3"><span>JUZ ${jj}</span></td>`).join(''));
+  ra+=tr(6.2,tiga.map(()=>`<td class="rj-b rj-h rj-bl"><span>NO.</span></td><td class="rj-b rj-h"><span>NAMA SURAT</span></td><td class="rj-b rj-h rj-br"><span>PREDIKAT</span></td>`).join(''));
+  for(let r=0;r<mx;r++){const L=r===mx-1?' rj-bb':'';
+    ra+=tr(4.5,bl.map(b=>{const x=b[r];return `<td class="rj-b rj-bl${L}">${x?`<span>${x.n}</span>`:''}</td><td class="rj-b rj-l rj-nm${L}">${x?`<span>${E(x.nm)}</span>`:''}</td><td class="rj-b rj-br${L}">${x&&x.v?`<span>${E(x.v)}</span>`:''}</td>`}).join(''))}
+  const tA=tbl(cA,ra);
+  const asp=(h,rows,tail)=>tbl([8,110,28,32],tr(5,`<td class="rj-b rj-sec" style="border:0" colspan="4"><span>${h}</span></td>`)+
+    tr(6.2,`<td class="rj-b rj-h rj-bl">NO.</td><td class="rj-b rj-h">ASPEK</td><td class="rj-b rj-h">NILAI</td><td class="rj-b rj-h rj-br">KETERANGAN</td>`.replace(/>(NO\.|ASPEK|NILAI|KETERANGAN)</g,'><span>$1</span><'))+
+    rows.map(([n,l,v,pcF],i)=>{const last=i===rows.length-1;
+      return pcF?tr(4.5,`<td class="rj-b rj-bl rj-bb"><span>${n}</span></td><td class="rj-b rj-l rj-a rj-pc rj-bb"><span>${E(l)}</span></td><td class="rj-b rj-l rj-a rj-pc rj-br rj-bb" colspan="2"><span>${E(v)}</span></td>`)
+      :tr(4.5,`<td class="rj-b rj-bl"><span>${n}</span></td><td class="rj-b rj-l rj-a"><span>${E(l)}</span></td><td class="rj-b"><span>${E(v)}</span></td><td class="rj-b rj-br"></td>`)}).join('')).replace('<table class="rp">','<table class="rp" style="margin-top:1mm">');
+  const tB=ujRaporJuz(s,tbl,tr,E);
+  const tC=asp('C.  BTQ',[[1,'Kelancaran',A.kl||''],[2,'Tajwid',A.tjB||''],[3,'Makhroj',A.mkB||''],[4,'Menulis Hijaiyah',A.mn||''],[5,'Membaca Harian',A.mb||''],[6,'P E N C A P A I A N',pcv(s.pcBTQ),1]]);
+  const rD=tiga.flatMap((jj,ci)=>{const p=tahapJuz(jj),Tj=((s.rj&&s.rj[jj])||{}).tahap||[];
+    return [[ci*2+1,`Juz ${jj} – Tahap I ( ${rngTeks(p.t1)} )`,Tj[0]||''],[ci*2+2,`Juz ${jj} – Tahap II ( ${rngTeks(p.t2)} )`,Tj[1]||'']]});
+  const tD=asp('D.  TAHAPAN TAHFIDZ',rD);
+  const lg=tbl([89,89],tr(4,td('s62','Keterangan :')+td('s62',''))+tr(4,td('s63','90 - 100  =  Mumtaz ( A )')+td('s63','80 - 89  =  Jayyid Jiddan ( A - )'))+tr(4,td('s63','70 - 79  =  Jayyid ( B )')+td('s63','60 - 69  =  Maqbul ( C )'))).replace('<table class="rp">','<table class="rp" style="margin-top:2mm">');
+  const sg=tbl([89,89],tr(4.5,td('s3','Mengetahui,')+td('s3',m.tempat))+tr(4.5,td('s3','Kepala '+m.madrasah)+td('s3','Guru Tahfidz'))+tr(17,'')+tr(5,td('s64',m.kepala)+td('s64',m.guru))).replace('<table class="rp">','<table class="rp" style="margin-top:3mm">');
+  return `<div class="page"><div class="rj-w">${ttl}${id}${tA}${tB}${tC}${tD}${lg}${sg}</div>
+  <img class="lg" alt="" src="${S.set.logo||LOGO_DEF}" style="left:${g[0]}mm;top:${g[1]}mm;width:${g[2]}mm;height:${g[3]}mm"></div>`}
+const rapJ=(s,j)=>{const m=S.set,g0=m.guru;m.guru=guruRapor(s);try{return j===30?raporHTML(s):raporJuzHTML(s,juzLead(j))}finally{m.guru=g0}};
+function viewRapor(){const N=S.ks.length;
+  if(!N)return `<h1>Rapor</h1><div class="card"><p class="mut">Belum ada siswa. Tambahkan atau impor dulu di halaman Siswa.</p></div>`;
+  S.rp=Math.min(S.rp,N-1);
+  return `<h1>Rapor</h1><div class="card"><label>Juz rapor<select id="rjz">${rjOpsi().map(j=>`<option value="${j}"${j===juzLead(S.rjuz||30)?' selected':''}>Juz ${juzLbl(j)}${j===30?' (format asli)':''}</option>`).join('')}</select></label><div class="nav" style="margin-top:12px"><button class="sm" data-rn="-1" aria-label="Sebelumnya">‹</button><div class="mid"><select id="rsel">${S.ks.map((s,i)=>`<option value="${i}"${i===S.rp?' selected':''}>${s.no}. ${esc(s.nama)}</option>`).join('')}</select></div><button class="sm" data-rn="1" aria-label="Berikutnya">›</button></div>
+  <div class="row"><button class="btn" id="pr">Cetak</button><button class="btn ghost" id="pdf">Unduh PDF</button><button class="btn ghost rfOnly" id="prFull">Lihat penuh</button></div><p class="mut" style="margin-top:10px">Di jendela cetak: kertas A4, margin "Tidak ada", skala 100%.</p></div><div class="card isi" id="isiRp" style="margin-bottom:14px"></div><div class="pvw" id="pvw"><div id="pv"></div></div>
+  <div class="card" style="margin-top:14px"><details><summary>Cetak banyak siswa / satu kelas</summary><div class="row"><button class="btn" id="prAll">Cetak satu kelas (${N})</button></div><p class="mut" style="margin:12px 0 6px">Atau pilih siswa tertentu (urutan sesuai nomor absen):</p><div class="row" style="margin:0 0 6px"><button class="sm" id="ckAll">Pilih semua</button><button class="sm" id="ckNone">Kosongkan</button></div><div id="cklist">${S.ks.map(s=>`<label class="ckr"><input type="checkbox" class="ck" value="${s.id}"${S.sel.has(s.id)?' checked':''}> ${s.no}. ${esc(s.nama)}</label>`).join('')}</div><button class="btn" id="prSel">Cetak terpilih (<span id="nsel">0</span>)</button><p class="mut" style="margin-top:10px">Di jendela cetak, pilih "Simpan sebagai PDF" untuk mendapat satu file berisi semua halaman.</p></details></div>`}
+function bindRapor(){if(!S.ks.length)return;
+  const sh=()=>{const s=S.ks[S.rp],pv=$('#pv');if(!s||!pv)return;pv.innerHTML=rapJ(s,S.rjuz||30);fitText(pv);isiRapor(s);
+    const k=Math.min(1,($('#view').clientWidth-32)/793.7);pv.style.cssText=`transform:scale(${k});transform-origin:0 0;width:793.7px`;
+    const w=$('#pvw');w.style.width=793.7*k+'px';w.style.height=1122.5*k+'px'};
+  sh();$('#rsel').onchange=e=>{S.rp=+e.target.value;sh()};$('#rjz').onchange=e=>{S.rjuz=+e.target.value;sh()};
+  document.querySelectorAll('[data-rn]').forEach(b=>b.onclick=()=>{const N=S.ks.length;S.rp=(S.rp+ +b.dataset.rn+N)%N;render()});
+  {const pf=$('#prFull');if(pf)pf.onclick=rpFull;const pw=$('#pvw');if(pw)pw.onclick=()=>{if(innerWidth<820)rpFull()}}
+  $('#pr').onclick=()=>cetak();$('#pdf').onclick=()=>{cetak();toast('Di jendela cetak, pilih "Simpan sebagai PDF".')};
+  const selL=()=>S.ks.filter(s=>S.sel.has(s.id)),ns=()=>{$('#nsel').textContent=selL().length};ns();
+  $('#cklist').onchange=e=>{const t=e.target;if(!t.classList.contains('ck'))return;t.checked?S.sel.add(t.value):S.sel.delete(t.value);ns()};
+  $('#ckAll').onclick=()=>{S.ks.forEach(s=>S.sel.add(s.id));document.querySelectorAll('.ck').forEach(c=>c.checked=true);ns()};
+  $('#ckNone').onclick=()=>{S.sel.clear();document.querySelectorAll('.ck').forEach(c=>c.checked=false);ns()};
+  $('#prAll').onclick=()=>cetak(S.ks);$('#prSel').onclick=()=>cetak(selL());
+  window.onresize=()=>{if(S.page==='rapor')sh()}}

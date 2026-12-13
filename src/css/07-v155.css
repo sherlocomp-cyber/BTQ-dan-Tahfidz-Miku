@@ -1,0 +1,11 @@
+
+/* v1.55: toast selebar isi, kartu target Setoran yang bisa dilipat */
+.toast{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;max-width:min(92vw,460px);text-align:left;line-height:1.4;overflow-wrap:anywhere}
+.toast .sm{flex:none}
+.tgd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tgd>summary::-webkit-details-marker{display:none}
+.tgd>summary h3{margin:0}
+.tgd>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.tgd[open]>summary{margin-bottom:8px}
+.tgd[open]>summary::after{transform:rotate(-135deg)}
+@media(prefers-reduced-motion:no-preference){.tgd>summary::after{transition:transform .2s}}

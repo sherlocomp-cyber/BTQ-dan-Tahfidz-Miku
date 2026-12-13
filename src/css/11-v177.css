@@ -1,0 +1,4 @@
+
+html button.sm.red{border-color:#e5484d !important;color:#ff7b7f !important}
+html button.sm.red:active{background:#c9302c !important;color:#fff !important}
+html:not([data-theme=angkasa]):not([data-theme=dunia]) button.sm.red{color:#c9302c !important}

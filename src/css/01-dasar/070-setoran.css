@@ -1,0 +1,6 @@
+/* ===== SETORAN ===== */
+input[type=date]{width:100%;background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;color:var(--tx)}
+.fl{display:grid;gap:12px}.fl .btn{padding:14px}
+label.ck{display:flex;align-items:center;gap:10px;color:var(--tx)}label.ck input{width:20px;height:20px;accent-color:var(--ac)}
+.last{background:var(--card2);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5}
+select:disabled{opacity:.5}

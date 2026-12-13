@@ -1,0 +1,18 @@
+name: Cek
+
+# Memastikan index.html == hasil susunan src/, JS valid, bagian terlindungi rapor utuh, peta kode mutakhir.
+# (Uji peramban lengkap: jalankan `npm test` di komputer/sesi Claude Code; di sini hanya pemeriksaan cepat.)
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node tools/cek.js

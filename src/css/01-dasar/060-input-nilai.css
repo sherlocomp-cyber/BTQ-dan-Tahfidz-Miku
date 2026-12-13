@@ -1,0 +1,13 @@
+/* ===== INPUT NILAI ===== */
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.chip{flex:none;border:1px solid var(--ln);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--ac);color:#04222a;border-color:var(--ac)}.chip small{opacity:.7}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:44px;min-height:42px;border:1px solid var(--ln);background:var(--card2);border-radius:12px;cursor:pointer;font-weight:700}
+.seg button.on{background:var(--ac2);color:#fff;border-color:var(--ac2)}
+.it{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--ln)}.it:last-child{border:0}.it>span{font-weight:600;font-size:14px}
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:6px}.nav .mid{flex:1;text-align:center}.nav b{display:block}.nav .sm{font-size:20px;padding:6px 16px}
+select{width:100%;background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:11px;color:var(--tx)}
+.pos{margin-top:4px}
+@media(min-width:620px){.it{grid-template-columns:1fr 1.2fr;align-items:center}}
+@media(min-width:820px){nav.pills{display:flex}.tabbar{display:none}body{padding-bottom:20px}}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-2px)}}

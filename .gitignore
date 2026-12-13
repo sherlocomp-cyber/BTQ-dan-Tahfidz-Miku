@@ -22,3 +22,6 @@ cadangan-btq-tahfidz-*.json
 *.log
 .DS_Store
 Thumbs.db
+
+# File yang dihasilkan uji (salinan index.html + tangkapan layar)
+tests/webm/

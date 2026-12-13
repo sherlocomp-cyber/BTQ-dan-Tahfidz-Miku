@@ -2,7 +2,7 @@
 
 Aplikasi web satu file (PWA) untuk mencatat setoran harian, nilai, dan mencetak rapor **BTQ** dan **Tahfidz** di madrasah. Berjalan di browser HP maupun komputer, bisa dipakai tanpa internet, dan bisa dibungkus menjadi APK dengan Capacitor.
 
-Versi saat ini: **v1.109**
+Versi saat ini: **v1.117**
 
 ## Fitur
 
@@ -30,19 +30,36 @@ Fitur impor dan ekspor Excel memuat SheetJS dari internet satu kali (di APK suda
 
 ## Struktur repo
 
-| Berkas | Fungsi |
+Kode sumber ada di `src/` (berkas kecil); `index.html` adalah **hasil susunan** `src/` dan tetap di-commit karena GitHub Pages dan APK memakainya.
+
+| Berkas / folder | Fungsi |
 | --- | --- |
-| `index.html` | Seluruh aplikasi (HTML, CSS, JS dalam satu berkas) |
-| `package.json` | Dependensi Capacitor dan script build |
-| `capacitor.config.json` | Konfigurasi pembungkus APK (`webDir`: `www`) |
-| `.gitignore` | Berkas yang tidak ikut di-commit |
-| `.nojekyll` | Menyuruh GitHub Pages menyajikan berkas apa adanya (tanpa Jekyll) |
-| `.github/workflows/build-apk.yml` | Workflow GitHub Actions pembuat APK |
-| `prepare-www.js`, `prepare-android.js` | Skrip penyiapan `www/` dan proyek Android saat build APK |
-| `PrintHelperPlugin.java` | Templat plugin cetak; dipakai `prepare-android.js` saat build APK |
-| `android-plugins/` | Versi manual plugin dan panduan pasang (`PASANG.md`) |
+| `src/app/` | Seluruh JavaScript aplikasi, dipecah per fitur (`NNN-nama.js`, urut nama = urut di halaman) |
+| `src/css/` | `01-dasar/` (CSS dasar + rapor), lapisan `NN-*.css`, dan `90-tambahan.css` untuk CSS baru |
+| `src/index.html`, `src/pwa/`, `src/shim/` | Kerangka halaman, pembuat manifest PWA, jembatan plugin native APK |
+| `index.html` | Hasil `npm run build` (jangan diedit langsung) |
+| `tools/` | `build.js` (susun), `cek.js` (pemeriksaan cepat), `peta.js` (peta kode), `sidik.js` (penjaga bagian terlindungi), `pecah.js` (pecah `index.html` kembali ke `src/`) |
+| `tests/` | `run-semua.js` (`npm test`), uji asap, uji multi-guru, uji gabung lintas kelas, Firebase tiruan |
+| `docs/` | `PETA-KODE.md` (otomatis), `DEBUG.md`, rencana lama, `arsip/` |
+| `CLAUDE.md` | Panduan kerja untuk Claude (alur, aturan emas, peta fitur) |
+| `HANDOFF.md` | Sisa tindakan pengguna dan catatan serah terima terakhir |
+| `package.json`, `capacitor.config.json` | Dependensi Capacitor dan script (`build`, `cek`, `test`, `peta`, build APK) |
+| `.github/workflows/` | `pages.yml` (deploy situs), `build-apk.yml` (APK), `cek.yml` (pemeriksaan otomatis) |
+| `prepare-www.js`, `prepare-android.js`, `PrintHelperPlugin.java`, `android-plugins/` | Penyiapan build APK dan plugin cetak |
+| `.nojekyll`, `.gitignore`, `.gitattributes` | Pengaturan Pages dan git |
 
 Folder `www/`, `android/`, dan `node_modules/` dibuat saat build dan tidak disimpan di repo.
+
+## Mengembangkan
+
+```bash
+npm run build      # src/ -> index.html
+npm run cek        # pemeriksaan cepat (±1 detik)
+npm test           # semua uji (butuh Playwright + Chromium)
+npm run peta       # perbarui docs/PETA-KODE.md
+```
+
+Mulai dari `CLAUDE.md` dan `docs/PETA-KODE.md`. Jangan mengedit `index.html` langsung.
 
 ## Membuat APK (Capacitor)
 
@@ -66,11 +83,14 @@ Catatan: kode aplikasi memanggil plugin native `PrintHelper` (dialog cetak Andro
 
 - JS murni tanpa framework, satu skrip utama diawali `'use strict'` dan `const VERSI`.
 - Penyimpanan lokal: IndexedDB `btq-tahfidz` versi 1 (store `kv` dan `siswa`). Jangan menaikkan versi DB; field baru cukup ditambahkan pada objek siswa atau pengaturan.
-- Bagian cetak rapor Juz 30 **dilindungi** dan diperiksa dengan sidik jari. Jangan mengubah isi di antara `const RP={` dan `function cetak(`.
-- Instruksi kerja dan riwayat sesi pengembangan tersimpan di dalam `index.html` pada dua blok `<script type="text/plain">` dengan id `proyek-instruksi` dan `proyek-handoff`.
-- Naikkan `VERSI` pada setiap perubahan dan perbarui panduan singkat di Pengaturan bila ada fitur baru.
+- Bagian cetak rapor Juz 30 **dilindungi** dan diperiksa dengan sidik jari (`npm run sidik`). Jangan mengubah isi di antara `const RP={` dan `function cetak(`.
+- Instruksi kerja ada di `CLAUDE.md`. Instruksi dan riwayat sesi lama (dulu tertanam di `index.html`) diarsipkan di `docs/arsip/`.
+- Naikkan `VERSI` (`src/app/010-awal.js`) pada setiap perubahan, samakan angka "Versi saat ini" di atas, dan perbarui panduan singkat di Pengaturan bila ada fitur baru.
 
 ## Riwayat singkat
+
+- **v1.117** — Halaman Rapor mendapat daftar "Isi rapor" untuk melompat ke tempat pengisian tiap bagian; kolom Pencapaian diisi manual oleh guru (setoran tidak lagi mengubahnya).
+_Riwayat v1.110–v1.116 (pengaman data banyak guru, gabung siswa ganda lintas kelas, cek versi) ada di `HANDOFF.md` dan riwayat commit._
 
 - **v1.88** — UI/UX Tahap 5: tema bawaan Terang (perangkat baru); menu tema bernama di HP; "Dashboard" → "Dasbor"; teks minimum 12 px (label) dan 14 px (bantu); petunjuk isian terpisah dari label.
 - **v1.87** — UI/UX Tahap 4: "Reset data di perangkat ini" jadi kartu sendiri dengan ketik-konfirmasi RESET; status simpan dua keadaan (Tersinkron HH.MM / Belum terkirim) dan dua baris penjelasan di Pengaturan.

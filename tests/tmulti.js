@@ -1,5 +1,5 @@
 // Uji multi-guru: node tmulti.js <index.html>
-const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{mulai}=require('./mockfb.js');
+const {chromium}=require('./pw.js'),fs=require('fs'),path=require('path'),{mulai}=require('./mockfb.js');
 const SRC=process.argv[2],PORT=9311,DIR=path.join(__dirname,'webm');fs.mkdirSync(DIR,{recursive:true});
 fs.writeFileSync(path.join(DIR,'index.html'),fs.readFileSync(SRC,'utf8').replace('https://miku-btq-tahfidz-default-rtdb.asia-southeast1.firebasedatabase.app/btq',`http://localhost:${PORT}/btq`).replace("new EventSource(BASE+'.json')","new EventSource(BASE+'.json?nama='+(window.NAMA||''))"));
 const J=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,y)=>(o[y]=x[y],o),{}):x);

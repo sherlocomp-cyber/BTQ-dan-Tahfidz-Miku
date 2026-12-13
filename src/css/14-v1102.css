@@ -1,0 +1,15 @@
+
+/* v1.102 Penilaian Tasmi (Input Nilai › Tasmi) */
+.tsm-top{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tsm-tot{margin-top:12px}.tsm-tv{font-size:20px;margin-top:2px}
+.tsm-sur{margin-top:12px;border-left:5px solid var(--ac2);padding:12px 14px}
+.tsm-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.tsm-n{font-weight:700;min-width:0}
+.tsm-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}
+.tsm-r .l{flex:1;min-width:0;font-size:14px}.tsm-r .l small{display:block;color:var(--mu);font-size:12px}
+.tsm-v{min-width:44px;text-align:center;font-size:20px;font-weight:700}
+.tsm-b{width:52px;height:46px;border:1px solid var(--ln);background:var(--card2);color:var(--tx);border-radius:12px;font-size:24px;line-height:1;cursor:pointer}
+.tsm-b.m{color:var(--dng,#c0392b)}.tsm-b:active{transform:scale(.94)}.tsm-b:disabled{opacity:.3;cursor:default}
+.tsm-rk{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
+.tsm-rk .i{flex:1;min-width:0;font-size:14px}.tsm-rk .i small{display:block;color:var(--mu);font-size:12px}
+.tsm-rk.on .i b{color:var(--ac2)}

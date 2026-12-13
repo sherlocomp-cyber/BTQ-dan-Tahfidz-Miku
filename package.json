@@ -4,8 +4,14 @@
   "private": true,
   "description": "BTQ Tahfidz dibungkus jadi APK dengan Capacitor",
   "scripts": {
-    "build:web": "node -e \"const f=require('fs');f.mkdirSync('www',{recursive:true});f.copyFileSync('index.html','www/index.html');f.copyFileSync('node_modules/xlsx/dist/xlsx.full.min.js','www/xlsx.full.min.js')\"",
-    "cap:sync": "npm run build:web && cap sync android"
+    "build:web": "node tools/build.js && node -e \"const f=require('fs');f.mkdirSync('www',{recursive:true});f.copyFileSync('index.html','www/index.html');f.copyFileSync('node_modules/xlsx/dist/xlsx.full.min.js','www/xlsx.full.min.js')\"",
+    "cap:sync": "npm run build:web && cap sync android",
+    "build": "node tools/build.js",
+    "cek": "node tools/cek.js",
+    "peta": "node tools/peta.js",
+    "test": "node tests/run-semua.js",
+    "test:cepat": "node tests/run-semua.js --cepat",
+    "sidik": "node tools/sidik.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",

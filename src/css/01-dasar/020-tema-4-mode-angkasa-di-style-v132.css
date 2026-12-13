@@ -1,0 +1,8 @@
+/* ===== TEMA (4 mode; angkasa di style v132) ===== */
+:root{--r:22px;--font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+[data-theme=terang]{--bg:#e9ecf6;--card:#f7f9fd;--card2:#fff;--tx:#17233f;--mu:#6b7794;--ac:#12b5c4;--ac2:#1b3a8a;--ln:#d8deec;--sh:8px 8px 20px #cfd5e6,-6px -6px 16px #fff;--hero:linear-gradient(135deg,#1b3a8a,#0e2358)}
+[data-theme=biru]{--bg:#7f90b4;--card:#eef2fa;--card2:#fff;--tx:#17233f;--mu:#5d6b88;--ac:#12b5c4;--ac2:#243a73;--ln:#cfd7e8;--sh:0 10px 28px rgba(20,32,70,.28);--hero:linear-gradient(135deg,#243a73,#14224d)}
+[data-theme=gelap]{--bg:#06182f;--card:#0c2342;--card2:#0f2b50;--tx:#e6eefc;--mu:#8ea3c7;--ac:#25d3e3;--ac2:#4c7dff;--ln:#1b3a66;--sh:0 10px 30px rgba(0,0,0,.45);--hero:linear-gradient(135deg,#0f3b73,#082448)}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:84px}
+button,input,select{font:inherit;color:inherit}

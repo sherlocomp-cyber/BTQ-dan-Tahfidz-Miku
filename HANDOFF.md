@@ -1,5 +1,7 @@
 # HANDOFF — Aplikasi BTQ & Tahfidz (repo `sherlocomp-cyber/BTQ-dan-Tahfidz-Miku`)
 
+> **Catatan (struktur repo baru):** kode kini dikerjakan di `src/` dan disusun ke `index.html` (`npm run build`). Alur kerja, aturan, dan peta kode: lihat `CLAUDE.md`. Instruksi "ekstrak blok dari index.html" dan `fingerprint.py`/`golden.py` di bawah sudah digantikan oleh `tools/sidik.js`; arsip lama di `docs/arsip/`. Versi di bagian 2 tertinggal: versi sebenarnya = `const VERSI` di `src/app/010-awal.js`.
+
 **Cara melanjutkan di akun Claude lain:** pengguna cukup menulis *"lanjutkan handoff repo btq tahfidz"*. Baca file ini sampai habis, lanjutkan dari **Bagian 4**. Hemat kuota. **Setiap perbaikan baru WAJIB dicatat di Bagian 2/3 file ini lalu di-commit/push sebelum lanjut.** Bila kuota hampir habis, tulis ulang bagian 3–4 dulu.
 **Hapus file ini HANYA bila semua item Bagian 4 selesai dan sudah divalidasi pengguna** (lihat Bagian 7).
 

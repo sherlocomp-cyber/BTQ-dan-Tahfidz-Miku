@@ -1,0 +1,4 @@
+# Akhir baris LF di semua OS, supaya `node tools/build.js --check` sama di Windows/Linux/Mac
+* text=auto eol=lf
+*.png binary
+*.keystore binary

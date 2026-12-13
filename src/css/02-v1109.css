@@ -1,0 +1,7 @@
+/* v1.109 penanda fitur admin */
+html:not(.admOn) :is(#dup,#gdBan,#imp,#impRk,#impBw,#cocokNis,#rs,#rst,#snapPulih,[data-cd],[data-ka="hapus"],[data-ka="naik"],[data-ka="implama"],[data-ka="implxl"],[data-ka="xls"],[data-ka="salin"],[data-ka="tempel"],[data-pa="h"],[data-a="h"])::after{content:" 🔒"}
+.admCard{margin-bottom:12px}
+.chips{flex-wrap:wrap;overflow:visible}
+.isi button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;margin-top:6px;border:1px solid rgba(127,127,127,.3);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.isi small{white-space:nowrap;opacity:.75}.isi small.ok{opacity:1;font-weight:700}
+.ujr.sorot{outline:3px solid #12b5c4;outline-offset:2px}

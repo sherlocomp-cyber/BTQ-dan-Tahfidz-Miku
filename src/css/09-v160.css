@@ -1,0 +1,25 @@
+
+/* v1.60 Tahap 1 UI/UX: chip tidak terpotong, target sentuh 44 px, latar angkasa tidak menyaingi kontrol di HP */
+.klpsg button,.chips .chip,.kor-f button{white-space:nowrap}
+.klpsg button{flex:1 1 auto;padding-left:12px;padding-right:12px}/* lebar mengikuti isi; bila tak muat, turun ke baris kedua */
+@media(max-width:820px){.sm,.chip,.hd .btn,.mbtn{min-height:44px}}
+@media(pointer:coarse){.seg button{min-height:44px}}
+@media(max-width:819px){html[data-theme=angkasa] body::before{opacity:.55}}
+.save{cursor:default}
+/* v1.62 Tahap 3: halaman depan dan Dashboard */
+.pkd{margin:0 0 14px}.pkd>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mu)}.pkd .pkg2{margin-top:6px}
+.cad{padding:14px 16px}.cad h3{margin:0 0 4px;font-size:15px}.cad p{margin:0;font-size:14px}.cad .row{margin-top:10px}
+/* v1.63 Tahap 4: kartu Pengaturan bisa dilipat */
+.stgc{padding-top:6px;padding-bottom:6px}
+.stg>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.stg>summary::-webkit-details-marker{display:none}
+.stg>summary h3{margin:0}
+.stg>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.stg[open]>summary{margin-bottom:8px}.stg[open]>summary::after{transform:rotate(-135deg)}
+@media(prefers-reduced-motion:no-preference){.stg>summary::after{transition:transform .2s}}
+/* v1.61 Tahap 2: Setoran di HP */
+@media(max-width:819px){
+ .stw .klpsg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.stw .klpsg::-webkit-scrollbar{display:none}
+ .stw .klpsg button{flex:0 0 auto}
+ .stw #stSave{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;box-shadow:0 -10px 14px -6px var(--bg),0 6px 16px rgba(0,0,0,.35)}
+}

@@ -1,0 +1,80 @@
+/* ===== RAPOR (dibangun dari spesifikasi Excel) ===== */
+.pvw{margin:14px auto 0;box-shadow:var(--sh);background:#fff;overflow:hidden}
+.page{position:relative;width:210mm;height:297mm;background:#fff;color:#000;overflow:hidden}
+.rp{border-collapse:collapse;table-layout:fixed;position:absolute}
+:where(.rp td){padding:0 .25mm;overflow:visible;white-space:pre;line-height:1;font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;color:#000}
+.page .lg{position:absolute}
+#printArea{position:absolute;left:-10000px;top:0}
+@page{size:A4 portrait;margin:0}
+.dn{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dn svg{flex:none;color:var(--tx)}.lgd{display:grid;gap:6px;font-size:13px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--ln);margin:6px 0 4px}.bar span{display:block}
+.pg{height:12px;border-radius:999px;background:var(--ln);overflow:hidden;margin-top:10px}.pg span{display:block;height:100%;background:var(--ac)}
+.att{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}.att:last-child{border:0}.att>div{flex:1;min-width:0}.att b{display:block}
+.rk{display:flex;gap:10px;padding:7px 0;font-size:14px}.rk b{width:24px;color:var(--mu)}.rk span:nth-child(2){flex:1}
+.ckr{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px;font-weight:500;color:var(--tx);border-bottom:1px solid var(--ln)}.ckr input{width:20px;height:20px;accent-color:var(--ac)}#cklist{max-height:320px;overflow:auto;margin:6px 0 12px}
+@media print{#printArea .page{height:296.5mm;break-after:page}#printArea .page:last-child{break-after:auto}}
+@media print{body>*:not(#printArea){display:none!important}#printArea{position:static}body{padding:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.s1{font-size:11.33pt;text-align:center;vertical-align:middle;font-weight:700}
+.s2{font-size:8.9pt;text-align:left;vertical-align:middle}
+.s3{font-size:8.9pt;text-align:center;vertical-align:middle}
+.s4{font-size:8.9pt;text-align:left;vertical-align:middle;font-weight:700}
+.s5{font-size:8.9pt;text-align:left;vertical-align:middle}
+.s6{font-size:8.9pt;text-align:center;vertical-align:middle;font-weight:700}
+.s7{font-size:8.9pt;text-align:left;vertical-align:middle;font-weight:700}
+.s8{font-size:8.9pt;text-align:left;vertical-align:middle;border-bottom:.4mm solid #000}
+.s9{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#BFBFBF;border-left:.4mm solid #000;border-top:.4mm solid #000;border-bottom:.4mm solid #000}
+.s10{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#BFBFBF;border-left:.18mm solid #000;border-top:.4mm solid #000;border-bottom:.4mm solid #000}
+.s11{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#BFBFBF;white-space:normal;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.4mm solid #000;border-bottom:.4mm solid #000}
+.s12{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#BFBFBF;border-left:.4mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000;border-bottom:.4mm solid #000}
+.s13{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#BFBFBF;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000;border-bottom:.4mm solid #000}
+.s14{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s15{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s16{font-size:8.09pt;text-align:left;vertical-align:middle;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s17{font-size:8.09pt;text-align:center;vertical-align:middle;white-space:normal;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s18{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-bottom:.18mm solid #000}
+.s19{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-bottom:.18mm solid #000}
+.s20{font-size:8.09pt;text-align:left;vertical-align:middle;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s21{font-size:8.09pt;text-align:center;vertical-align:middle;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s22{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s23{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000;border-bottom:.18mm solid #000}
+.s24{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s25{font-size:8.09pt;text-align:left;vertical-align:middle;border-bottom:.18mm solid #000}
+.s26{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.18mm solid #000;border-right:.4mm solid #000;border-bottom:.18mm solid #000}
+.s27{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-bottom:.18mm solid #000}
+.s28{font-size:8.09pt;text-align:center;vertical-align:middle;white-space:normal;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s29{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s30{font-size:8.09pt;text-align:left;vertical-align:middle;border-bottom:.18mm solid #000}
+.s31{font-size:8.09pt;text-align:center;vertical-align:middle;border-bottom:.18mm solid #000}
+.s32{font-size:8.09pt;text-align:left;vertical-align:middle;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s33{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000}
+.s34{font-size:8.09pt;text-align:center;vertical-align:middle;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s35{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-top:.18mm solid #000}
+.s36{font-size:8.09pt;text-align:left;vertical-align:middle;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s37{font-size:8.09pt;text-align:left;vertical-align:middle;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s38{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-right:.18mm solid #000;border-bottom:.18mm solid #000}
+.s39{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s40{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s41{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s42{font-size:8.09pt;text-align:left;vertical-align:middle;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s43{font-size:8.09pt;text-align:center;vertical-align:middle;white-space:normal;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s44{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.4mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s45{font-size:8.09pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s46{font-size:8.09pt;text-align:left;vertical-align:middle;border-bottom:.4mm solid #000}
+.s47{font-size:8.09pt;text-align:left;vertical-align:middle;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s48{font-size:8.09pt;text-align:center;vertical-align:middle;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s49{font-size:8.09pt;text-align:center;vertical-align:middle;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s50{font-size:8.09pt;text-align:left;vertical-align:middle;font-weight:700;background:#D8D8D8;border-left:.4mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000}
+.s51{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#D8D8D8;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000}
+.s52{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#D8D8D8;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.4mm solid #000}
+.s53{font-size:9.71pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s54{font-size:8.9pt;text-align:center;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s55{font-size:8.9pt;text-align:center;vertical-align:middle;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s56{font-size:9.71pt;text-align:left;vertical-align:middle;font-weight:700;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s57{font-size:9.71pt;text-align:left;vertical-align:middle;font-weight:700;font-style:italic;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s58{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;background:#D8D8D8;border-left:.4mm solid #000;border-right:.18mm solid #000;border-top:.4mm solid #000}
+.s59{font-size:8.09pt;text-align:center;vertical-align:middle;font-weight:700;border-left:.18mm solid #000;border-right:.4mm solid #000;border-top:.18mm solid #000;border-bottom:.18mm solid #000}
+.s60{font-size:9.71pt;text-align:left;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s61{font-size:8.9pt;text-align:center;vertical-align:middle;border-left:.18mm solid #000;border-right:.18mm solid #000;border-top:.18mm solid #000;border-bottom:.4mm solid #000}
+.s62{font-size:8.09pt;text-align:left;vertical-align:middle;font-weight:700}
+.s63{font-size:7.28pt;text-align:left;vertical-align:middle;font-weight:700;font-style:italic}
+.s64{font-size:8.9pt;text-align:center;vertical-align:middle;text-decoration:underline}

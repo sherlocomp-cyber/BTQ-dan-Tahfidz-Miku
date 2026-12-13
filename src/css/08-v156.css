@@ -1,0 +1,30 @@
+
+/* v1.56: halaman Koordinator tahfidz (satu kartu, baris dipisah garis tipis) */
+.kor-l{list-style:none;margin:0;padding:0}
+.kor-r{padding:14px 0;border-top:1px solid var(--ln)}
+.kor-r:first-child{border-top:0;padding-top:0}
+.kor-r:last-child{padding-bottom:0}
+.kor-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.kor-k{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--ln);color:var(--mu)}
+.kor-m{margin:3px 0 10px}
+.kor-r .seg button{min-height:46px}
+.kor-b{margin-top:10px;min-height:44px}
+.kor-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kor-q{display:block;margin:0 0 10px}
+.kor-q input{width:100%;min-height:48px;font-size:16px;background:var(--card2);border:1px solid var(--ln);border-radius:12px;padding:0 14px;color:var(--tx)}
+.kor-f{margin-bottom:12px}
+.kor-f button{flex:0 0 auto;min-width:56px;min-height:44px;padding:0 14px}
+.kor-c{font-weight:800;margin-left:2px}
+.kor-n{margin:0 0 8px}
+.pkk{display:grid;gap:8px;width:100%;margin:14px 0 0;padding:16px;border:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pkk .pkh{display:flex;align-items:center;gap:8px}.pkk .pkh b{font-size:20px;line-height:1.2;color:var(--ac2)}
+[data-theme=gelap] .pkk .pkh b,html[data-theme=angkasa] .pkk .pkh b{color:var(--ac)}
+.pkk.on{outline:2px solid var(--ac2)}
+.pkk-t{font-size:16px}
+.pkk-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mu)}.pkk-k b{color:var(--tx)}
+.pkm{font-size:12px;font-weight:700;color:var(--ac2)}
+[data-theme=gelap] .pkm,html[data-theme=angkasa] .pkm{color:var(--ac)}
+.pks{margin:18px 0 0;font-size:16px}
+.brand[role=button]{cursor:pointer}
+.brand[role=button]:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:12px}
+.gc .gck{flex:1 1 100%}
