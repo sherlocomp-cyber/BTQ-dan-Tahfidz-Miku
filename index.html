@@ -188,7 +188,12 @@ select:disabled{opacity:.5}
 .s64{font-size:8.9pt;text-align:center;vertical-align:middle;text-decoration:underline}
 </style><style id="v1109">/* v1.109 penanda fitur admin */
 html:not(.admOn) :is(#dup,#gdBan,#imp,#impRk,#impBw,#cocokNis,#rs,#rst,#snapPulih,[data-cd],[data-ka="hapus"],[data-ka="naik"],[data-ka="implama"],[data-ka="implxl"],[data-ka="xls"],[data-ka="salin"],[data-ka="tempel"],[data-pa="h"],[data-a="h"])::after{content:" 🔒"}
-.admCard{margin-bottom:12px}</style>
+.admCard{margin-bottom:12px}
+.chips{flex-wrap:wrap;overflow:visible}
+.isi button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;margin-top:6px;border:1px solid rgba(127,127,127,.3);border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.isi small{white-space:nowrap;opacity:.75}.isi small.ok{opacity:1;font-weight:700}
+.ujr.sorot{outline:3px solid #12b5c4;outline-offset:2px}
+</style>
 <style id="v132">
 /* ===== v1.32 TEMA ANGKASA: kertas-potong berlapis + planet 3D (hanya aktif bila data-theme=angkasa) ===== */
 .themes button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;display:block;margin:auto}
@@ -909,7 +914,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.116';
+const VERSI='v1.117';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -1028,7 +1033,7 @@ const VIEWS={
   <p><b>2. Siswa</b> – tambah satu per satu, tempel banyak nama, atau Impor leger Excel lewat menu ⋯ di kanan atas (butuh internet sekali). Daftar siswa selalu otomatis berurutan A–Z, dan nomor absen mengikuti urutan itu (juga saat ada siswa baru). Ketuk baris siswa untuk membuka detail; Ubah dan Hapus ada di sana. Dasbor dan Pengaturan ada di ikon header. Di layar lebar (≥1024 px) menu pindah ke sidebar kiri, daftar siswa menjadi tabel dengan panel detail di kanan, dan Setoran punya antrean di kiri (↑/↓ ganti siswa, Enter simpan).</p>
   <p><b>3. Input Nilai</b> – mode Per siswa (ketuk nama untuk memilih siswa dari daftar, atau tombol ‹ ›) atau Per kolom; ketuk nilai lagi untuk mengosongkan. Otomatis tersimpan. Surat yang sudah selesai di Setoran tetapi belum ada nilainya diberi tanda “belum dinilai” (bisa difilter). “Mode cepat” menampilkan satu item per layar dan langsung maju ke berikutnya. Isi massal/Salin bisa diurungkan lewat tombol Urungkan. Mode Per kolom menampilkan ringkasan kelas.</p>
   <p><b>4. Rapor</b> – pilih Juz (30 = format asli; juz lain berpasangan 3-3: 29-28-27, 26-1-2, 3-4-5, 6-7-8, … sampai 24-25, satu halaman per paket), pilih siswa, cek pratinjau, lalu Cetak atau Simpan sebagai PDF (satu siswa, terpilih, atau satu kelas). Di HP, ketuk pratinjau atau tombol "Lihat penuh" untuk melihat rapor lebih besar (tombol −/+ memperbesar, Tutup untuk kembali).</p>
-  <p><b>Tanda tangan &amp; pencapaian rapor</b> – nama guru di tanda tangan mengikuti kelompok tahfidz siswa (belum berkelompok = guru umum). Rapor Juz 29–1: pencapaian tahfidz selalu "Melampaui target"; pencapaian BTQ mengikuti setoran BTQ terakhir.</p>
+  <p><b>Tanda tangan &amp; pencapaian rapor</b> – nama guru di tanda tangan mengikuti kelompok tahfidz siswa (belum berkelompok = guru umum). Pencapaian tahfidz dan BTQ diisi manual di Input Nilai › B &amp; C · Pencapaian, berlaku untuk rapor semua juz. Di halaman Rapor, kartu "Isi rapor siswa ini" membawa langsung ke tempat pengisian tiap bagian.</p>
   <p><b>5. Cadangan</b> – unduh cadangan JSON berkala; pulihkan bila ganti perangkat. Ekspor leger + rapor Excel ada di halaman Siswa › menu ⋯ (sheet ledger dan Rapot; di Rapot pilih nama di kolom NAMA lalu cetak; hanya juz yang sudah terisi yang dibuat). Di Pengaturan › Cadangan data ada status perlindungan penyimpanan; ketuk Lindungi penyimpanan agar browser tidak menghapus data otomatis saat memori penuh (cadangan tetap perlu).</p>
   <p><b>6. Tampilan</b> – pilih tema di pojok atas: ☀️ terang, 🌤️ biru, 🌙 gelap, atau 🪐 Angkasa (latar kertas berlapis dan planet). Tema hanya mengubah tampilan di layar; cetak rapor tidak terpengaruh.</p>
   <p><b>Tampilan HP</b> – nama kelas aktif tampil di header; ketuk tombol tema untuk membuka daftar tema. Halaman Kelas menampilkan kelas berisi siswa lebih dulu, kelas kosong dilipat. Tombol “Hapus semua siswa…” di kartu kelas menghapus semua siswa kelas itu, kelasnya tetap ada (konfirmasi, ketik kode kelas, ada tombol Urungkan); sebaiknya unduh cadangan dulu. Alumni (siswa kelas 6 yang sudah dinaikkan) dilihat lewat tombol “Lihat alumni” di halaman Kelas: daftar, cari nama, capaian terakhir.</p>
@@ -1440,11 +1445,11 @@ function tampilMuat(){try{const o=JSON.parse(localStorage.getItem('btqTampil')||
 const SURAT=["An-Naba","An-Naazi'aat","'Abasa","At-Takwir","Al-Infithaar","Al-Muthaffifin","Al-Insyiqaaq","Al-Buruuj","At-Thaariq","Al-A'laa","Al-Ghaasyiyah","Al-Fajr","Al-Balad","Asy-Syams","Al-Lail","Ad-Dhuhaa","Al-Insyirah","At-Tiin","Al-'Alaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-'Adiyat","Al-Qori'ah","At-Takatsur","Al-'Asr","Al-Humazah","Al-Fiil","Al-Quraisy","Al-Ma'un","Al-Kautsar","Al-Kaafirun","An-Nasr","Al-Lahab","Al-Ikhlas","Al-Falaq","An-Naas"];
 const SO=[['A','A'],['A-','A-'],['B','B'],['C','C'],['-','–']],AO=[['MUMTAZ','Mumtaz'],['JAYYID JIDDAN','Jayyid Jiddan'],['JAYYID','Jayyid'],['MAQBUL','Maqbul']],PO=[['Tercapai','Tercapai'],['Melampaui','Melampaui target'],['Tidak','Tidak tercapai']];
 const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i),I1=(l,ob,k,o)=>({l,ob,k,o});
-const TABS=[['tahfidz','Surat Juz 30',()=>SURAT.map((n,i)=>I1(`${i+1}. ${n}`,'surat',i+1,SO))],
+const TABS=[['tahfidz','A · Surat Juz 30',()=>SURAT.map((n,i)=>I1(`${i+1}. ${n}`,'surat',i+1,SO))],
  ['tah','Aspek Tahfidz',()=>[['tjT','Tajwid'],['mkT','Makhroj'],['mrT','Murojaah Harian']].map(([k,l])=>I1(l,'aspek',k,AO))],
- ['btq','BTQ',()=>[['kl','Kelancaran'],['tjB','Tajwid'],['mkB','Makhroj'],['mn','Menulis Hijaiyah'],['mb','Membaca Harian']].map(([k,l])=>I1(l,'aspek',k,AO))],
- ['pc','Pencapaian',()=>[{l:'Pencapaian target tahfidz',ob:'pcTah',pc:1},{l:'Pencapaian BTQ',ob:'pcBTQ',pc:1}]],
- ['tahap','Tahapan',()=>['Tahap I (An Nash – Al ‘Asr)','Tahap II (At Takatsur – Asy Syams)','Tahap III (Al Balad – Al Insiqaaq)','Tahap IV (Al Muthofifin – An Naba)','Tahap V (Sambung Ayat)'].map((l,i)=>I1(l,'tahap',i,AO))]];
+ ['btq','C · BTQ',()=>[['kl','Kelancaran'],['tjB','Tajwid'],['mkB','Makhroj'],['mn','Menulis Hijaiyah'],['mb','Membaca Harian']].map(([k,l])=>I1(l,'aspek',k,AO))],
+ ['pc','B & C · Pencapaian',()=>[{l:'Pencapaian target tahfidz',ob:'pcTah',pc:1},{l:'Pencapaian BTQ',ob:'pcBTQ',pc:1}]],
+ ['tahap','D · Tahapan',()=>['Tahap I (An Nash – Al ‘Asr)','Tahap II (At Takatsur – Asy Syams)','Tahap III (Al Balad – Al Insiqaaq)','Tahap IV (Al Muthofifin – An Naba)','Tahap V (Sambung Ayat)'].map((l,i)=>I1(l,'tahap',i,AO))]];
 let ITEMS=[];
 const pcText=p=>p.status?(p.status==='Tidak'?'TIDAK TERCAPAI':p.status==='Melampaui'?'MELAMPAUI TARGET':'TERCAPAI')+(p.pos?` (${p.pos})`:''):'';
 const val=(s,it)=>it.pc?(ob(s,it).status||''):((ob(s,it)||{})[it.k]||'');
@@ -1510,8 +1515,8 @@ function nilaiSegar(b,s){const I=S.in,e=b.closest('.it'),j=+b.dataset.j;if(!e)re
 function viewNilai(){const N=NK().length;
   if(!S.ks.length)return `<h1>Input Nilai</h1><div class="card"><p class="mut">Belum ada siswa. Tambahkan atau impor dulu di halaman Siswa.</p></div>`;
   if(!N)return `<h1>Input Nilai</h1>${klpSeg('nkg',nkJ(),S.in.nkg||0)}<div class="card"><p class="mut">Tidak ada siswa di pilihan kelompok ini. Atur anggota di Siswa › Kelompok Tahfidz & BTQ, atau pilih "Semua".</p></div>`;
-  const I=S.in,ks=NK();I.i=Math.min(I.i,N-1);if(jzIn()!==30&&I.tab==='pc')I.tab='tahfidz';if(I.tab==='tah')I.tab='tahfidz';ITEMS=itemsJuz(I.tab);I.j=Math.min(I.j,ITEMS.length-1);if(I.tab==='tahap'&&jzIn()===30)thIsiKosong(NK());
-  const chips=TABS.filter(x=>x[0]!=='tah'&&(x[0]!=='pc'||jzIn()===30)).map(([k,t])=>`<button class="chip${k===I.tab?' on':''}" data-tab="${k}">${chipIn(k,t)}</button>`).join('');
+  const I=S.in,ks=NK();I.i=Math.min(I.i,N-1);if(I.tab==='tah')I.tab='tahfidz';ITEMS=itemsJuz(I.tab);I.j=Math.min(I.j,ITEMS.length-1);if(I.tab==='tahap'&&jzIn()===30)thIsiKosong(NK());
+  const chips=TABS.filter(x=>x[0]!=='tah'&&true).map(([k,t])=>`<button class="chip${k===I.tab?' on':''}" data-tab="${k}">${chipIn(k,t)}</button>`).join('');
   const sw=m=>`<button class="${I.mode===m?'on':''}" data-mode="${m}">${m==='siswa'?'Per siswa':'Per kolom'}</button>`;
   const o=ITEMS[I.mode==='siswa'?0:I.j],fill=`<div class="seg">${(o.pc?PO:o.o).map(([v,l])=>`<button data-fill="${esc(v)}">${l}</button>`).join('')}</div>`;
   const fb=fbOn(),tools=`<div class="gtool"><button class="sm${I.cp?' on':''}" data-qm="1">⚡ Mode cepat${I.cp?' (aktif)':''}</button>${nbBisa(I.tab)?`<button class="sm${I.fb?' on':''}" data-fb="1">${fbLabel()}</button>`:''}${I.tab==='tahap'&&jzIn()===30?'<button class="sm" data-thbersih="1">Kosongkan tahap hasil hitung otomatis lama</button>':''}</div>`;
@@ -1524,7 +1529,7 @@ function viewNilai(){const N=NK().length;
     body=`<div class="card"><label class="stk">Kolom<select id="colsel">${ITEMS.map((x,j)=>{const n=nbBisa(I.tab)?nbHitung(ks,[x]):0;return `<option value="${j}"${j===I.j?' selected':''}>${esc(x.l)}${n?` ⚠${n}`:''}</option>`}).join('')}</select></label><p class="mut" style="margin-top:6px" id="nlInfo">${infoNl()}</p>${R.length?R.map(s=>row(`${s.no}. ${s.nama}`,s,I.j)).join(''):'<p class="mut">Semua siswa sudah dinilai untuk kolom ini.</p>'}</div>
     <details class="nsum card" open style="margin-top:14px"><summary>Ringkasan kolom</summary><div id="nlSum">${ringkasKolom()}</div></details>
     <div class="card" style="margin-top:14px"><details><summary>Isi massal & salin</summary><p class="mut" style="margin:8px 0">Isi semua siswa untuk "${esc(it.l)}":</p>${fill}${it.pc?'':`<p class="mut" style="margin:12px 0 6px">Salin dari kolom lain:</p><div class="row"><select id="cp"><option value="">Pilih kolom…</option>${ITEMS.map((x,j)=>j===I.j?'':`<option value="${j}">${esc(x.l)}</option>`).join('')}</select><button class="btn ghost" data-cp="1">Salin</button></div>`}</details></div>`}
-  return `<h1>Input Nilai</h1><div class="seg" style="margin-bottom:12px">${sw('siswa')}${sw('kolom')}</div>${klpSeg('nkg',nkJ(),I.nkg||0)}<label style="margin-bottom:10px">Juz<select id="juzsel">${rjOpsi().map(n=>`<option value="${n}"${n===jzIn()?' selected':''}>Juz ${juzLbl(n)}${n===30?' (rapor lama)':''}</option>`).join('')}</select></label><div class="chips">${chips}</div>${tools}${jzIn()!==30?'<p class="mut" style="margin:0 0 10px">Pencapaian paket juz ini otomatis: tahfidz = Melampaui target; BTQ mengikuti setoran BTQ terakhir.</p>':I.tab==='tahap'?'<p class="mut" style="margin:0 0 10px">Predikat Tahap I–V diisi manual (ketuk pilihan; ketuk lagi untuk mengosongkan). Tidak dihitung otomatis dari nilai surat.</p>':''}${body}`}
+  return `<h1>Input Nilai</h1><div class="seg" style="margin-bottom:12px">${sw('siswa')}${sw('kolom')}</div>${klpSeg('nkg',nkJ(),I.nkg||0)}<label style="margin-bottom:10px">Juz<select id="juzsel">${rjOpsi().map(n=>`<option value="${n}"${n===jzIn()?' selected':''}>Juz ${juzLbl(n)}${n===30?' (rapor lama)':''}</option>`).join('')}</select></label><div class="chips">${chips}</div>${tools}${I.tab==='pc'?'<p class="mut" style="margin:0 0 10px">Diisi manual oleh guru dan berlaku untuk rapor semua juz. Setoran tidak mengubahnya.</p>':''}${jzIn()!==30?'':I.tab==='tahap'?'<p class="mut" style="margin:0 0 10px">Predikat Tahap I–V diisi manual (ketuk pilihan; ketuk lagi untuk mengosongkan). Tidak dihitung otomatis dari nilai surat.</p>':''}${body}`}
 /* v1.101: pemilih siswa Input Nilai (Per siswa). Ketuk nama -> lembar daftar siswa dengan pencarian, persen terisi tab ini, penanda belum dinilai, dan saringan "belum lengkap". Pengganti gestur geser. */
 function nlPilih(){const I=S.in,ks=NK(),d=document.createElement('dialog');d.className='nlsheet';
   d.innerHTML=`<div class="nlsh"><b>Pilih siswa</b><button type="button" class="sm" data-x="1" aria-label="Tutup">✕</button></div><input type="search" class="nlq" placeholder="Cari nama atau nomor…" autocomplete="off"><label class="nlf"><input type="checkbox" class="nlk"> Hanya yang belum lengkap</label><div class="nll"></div>`;
@@ -1628,8 +1633,8 @@ function prefillSt(){const s=S.ks[ST.i],e=s&&lastSet(s,ST.j);ST.ayat='';ST.ayLas
 function posTeks(e){if(e.tahap)return 'Tahap '+e.tahap+(e.selesai?', selesai':'');if(e.j==='tahfidz')return e.selesai?`${SN[e.surat-1]}, selesai`:`${SN[e.surat-1]} ayat ${e.ayat}`;
   if(e.bm==='iqra')return `Iqra ${e.iqra} hal. ${e.hal}, baris 1-${e.baris}${e.tamat?', tamat':''}`;
   return `Al-Qur'an Juz ${e.juz}, ${SN[e.surat-1]}${e.selesai?', selesai':' ayat '+e.ayat}`}
-function applyPc(s,j){const e=lastSet(s,j);if(!e)return;const pc=j==='tahfidz'?s.pcTah:s.pcBTQ;
-  pc.pos=e.pos;const a=autoSt(s,j);if(a)pc.status=a;else if(!pc.status)pc.status='Tercapai';pc.raw=pcText(pc)}
+/* v1.117: Pencapaian diisi manual oleh guru; setoran tidak lagi mengubahnya. */
+function applyPc(){}
 function quranFields(){const L=ST.juz?juzSurat(+ST.juz):[],cur=L.find(x=>x.n===+ST.surat);
   const ay=cur?Array.from({length:cur.hi-cur.lo+1},(_,k)=>[cur.lo+k,'Ayat '+(cur.lo+k)]):[];
   return `<label>Juz<select data-f="juz">${opt(Array.from({length:30},(_,k)=>[k+1,'Juz '+(k+1)]),ST.juz,'– pilih juz –')}</select></label>
@@ -1666,7 +1671,7 @@ function viewSetoran(){const N=S.ks.length;
     ${stLain(s)}
     <button class="btn" id="stSave">💾 Simpan setoran & berikutnya</button></div></div></div><div class="stD">
   <div class="card" style="margin-top:14px"><details><summary>Riwayat ${ST.j==='tahfidz'?'tahfidz':'BTQ'} (${esc(s.nama)})</summary>${rw.length?rw.map(e=>`<div class="att"><div><b>${esc(e.pos)}${e.maju?'':' <span class="mut">('+esc(e.status)+')</span>'}</b><span class="mut">${tglF(e.tgl)}${e.ket?' • '+esc(e.ket):''}${e.nilai?' • nilai '+esc(e.nilai==='-'?'–':e.nilai):''}${e.koor?' • setor ke koordinator':e.harus?(e.j==='tahfidz'?' • harus setor ke koordinator':' • harus setor'):''}</span></div><button class="sm" data-del="${e.id}">Hapus</button></div>`).join(''):'<p class="mut" style="margin-top:8px">Belum ada riwayat.</p>'}</details></div>
-  <p class="mut" style="margin-top:12px">Setoran terbaru (status Bertambah) otomatis jadi isi kolom Pencapaian di rapor. Tercapai bila semua surat target sudah tuntas (tahfidz) atau sudah sampai jilid target (BTQ, tidak perlu tamat); bisa diubah manual di Input Nilai › Pencapaian.</p></div></div>`}
+  <p class="mut" style="margin-top:12px">Kolom Pencapaian di rapor diisi manual di Input Nilai. Tercapai bila semua surat target sudah tuntas (tahfidz) atau sudah sampai jilid target (BTQ, tidak perlu tamat); bisa diubah manual di Input Nilai › Pencapaian.</p></div></div>`}
 function simpanSt(){const s=S.ks[ST.i],q=ST.j==='tahfidz'||ST.bm==='quran',q0=urutSetor(ST.j);let e;
   if(!ST.tgl)return toast('Pilih tanggal dulu.');
   if(ST.j==='tahfidz'&&ST.tm==='tahap'){if(!ST.tahap)return toast('Pilih tahap dulu.');e={tahap:String(ST.tahap),selesai:!!ST.selesai}}
@@ -1712,7 +1717,7 @@ function bindSetoran(){const V=$('#view');let sx=0,sy0=0;
     if(d.snav){const q=urutSetor(ST.j);ST.i=q[(q.indexOf(ST.i)+ +d.snav+q.length)%q.length];ST.ket='';prefillSt();return re()}
     if(b.id==='stUrut'){ST.urut=ST.urut==='auto'?'absen':'auto';if(ST.urut==='auto')ST.i=urutSetor(ST.j)[0];ST.ket='';prefillSt();return re()}
     if(b.id==='stSave')return simpanSt();
-    if(b.id==='tgApply'){const t=targetNow();if(!t)return;if(!confirm('Isi "Target" di rapor dan hitung ulang ketercapaian semua siswa yang sudah punya setoran? Status yang diubah manual akan ikut dihitung ulang.'))return;
+    if(b.id==='tgApply'){const t=targetNow();if(!t)return;if(!confirm('Isi "Target" di rapor dan (pencapaian siswa tidak diubah)'))return;
       S.set.target=targetTeks(t);S.ks.forEach(x=>{applyPc(x,'tahfidz');applyPc(x,'btq')});svAll();toast('Target diterapkan.');return re()}
     if(d.del){const s=S.ks[ST.i],k=(s.setoran||[]).findIndex(x=>x.id===d.del);if(k<0)return;const [x]=s.setoran.splice(k,1);applyPc(s,x.j);sv(s);
       toast('Setoran dihapus.',()=>{s.setoran.push(x);applyPc(s,x.j);sv(s);render()});re()}};
@@ -1781,7 +1786,7 @@ function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=R.aspek
       return pcF?tr(4.5,`<td class="rj-b rj-bl rj-bb"><span>${n}</span></td><td class="rj-b rj-l rj-a rj-pc rj-bb"><span>${E(l)}</span></td><td class="rj-b rj-l rj-a rj-pc rj-br rj-bb" colspan="2"><span>${E(v)}</span></td>`)
       :tr(4.5,`<td class="rj-b rj-bl"><span>${n}</span></td><td class="rj-b rj-l rj-a"><span>${E(l)}</span></td><td class="rj-b"><span>${E(v)}</span></td><td class="rj-b rj-br"></td>`)}).join('')).replace('<table class="rp">','<table class="rp" style="margin-top:1mm">');
   const tB=ujRaporJuz(s,tbl,tr,E);
-  const tC=asp('C.  BTQ',[[1,'Kelancaran',A.kl||''],[2,'Tajwid',A.tjB||''],[3,'Makhroj',A.mkB||''],[4,'Menulis Hijaiyah',A.mn||''],[5,'Membaca Harian',A.mb||''],[6,'P E N C A P A I A N',pcBtqSetoran(s),1]]);
+  const tC=asp('C.  BTQ',[[1,'Kelancaran',A.kl||''],[2,'Tajwid',A.tjB||''],[3,'Makhroj',A.mkB||''],[4,'Menulis Hijaiyah',A.mn||''],[5,'Membaca Harian',A.mb||''],[6,'P E N C A P A I A N',pcv(s.pcBTQ),1]]);
   const rD=tiga.flatMap((jj,ci)=>{const p=tahapJuz(jj),Tj=((s.rj&&s.rj[jj])||{}).tahap||[];
     return [[ci*2+1,`Juz ${jj} – Tahap I ( ${rngTeks(p.t1)} )`,Tj[0]||''],[ci*2+2,`Juz ${jj} – Tahap II ( ${rngTeks(p.t2)} )`,Tj[1]||'']]});
   const tD=asp('D.  TAHAPAN TAHFIDZ',rD);
@@ -1794,10 +1799,10 @@ function viewRapor(){const N=S.ks.length;
   if(!N)return `<h1>Rapor</h1><div class="card"><p class="mut">Belum ada siswa. Tambahkan atau impor dulu di halaman Siswa.</p></div>`;
   S.rp=Math.min(S.rp,N-1);
   return `<h1>Rapor</h1><div class="card"><label>Juz rapor<select id="rjz">${rjOpsi().map(j=>`<option value="${j}"${j===juzLead(S.rjuz||30)?' selected':''}>Juz ${juzLbl(j)}${j===30?' (format asli)':''}</option>`).join('')}</select></label><div class="nav" style="margin-top:12px"><button class="sm" data-rn="-1" aria-label="Sebelumnya">‹</button><div class="mid"><select id="rsel">${S.ks.map((s,i)=>`<option value="${i}"${i===S.rp?' selected':''}>${s.no}. ${esc(s.nama)}</option>`).join('')}</select></div><button class="sm" data-rn="1" aria-label="Berikutnya">›</button></div>
-  <div class="row"><button class="btn" id="pr">Cetak</button><button class="btn ghost" id="pdf">Unduh PDF</button><button class="btn ghost rfOnly" id="prFull">Lihat penuh</button></div><p class="mut" style="margin-top:10px">Di jendela cetak: kertas A4, margin "Tidak ada", skala 100%.</p></div><div class="pvw" id="pvw"><div id="pv"></div></div>
+  <div class="row"><button class="btn" id="pr">Cetak</button><button class="btn ghost" id="pdf">Unduh PDF</button><button class="btn ghost rfOnly" id="prFull">Lihat penuh</button></div><p class="mut" style="margin-top:10px">Di jendela cetak: kertas A4, margin "Tidak ada", skala 100%.</p></div><div class="card isi" id="isiRp" style="margin-bottom:14px"></div><div class="pvw" id="pvw"><div id="pv"></div></div>
   <div class="card" style="margin-top:14px"><details><summary>Cetak banyak siswa / satu kelas</summary><div class="row"><button class="btn" id="prAll">Cetak satu kelas (${N})</button></div><p class="mut" style="margin:12px 0 6px">Atau pilih siswa tertentu (urutan sesuai nomor absen):</p><div class="row" style="margin:0 0 6px"><button class="sm" id="ckAll">Pilih semua</button><button class="sm" id="ckNone">Kosongkan</button></div><div id="cklist">${S.ks.map(s=>`<label class="ckr"><input type="checkbox" class="ck" value="${s.id}"${S.sel.has(s.id)?' checked':''}> ${s.no}. ${esc(s.nama)}</label>`).join('')}</div><button class="btn" id="prSel">Cetak terpilih (<span id="nsel">0</span>)</button><p class="mut" style="margin-top:10px">Di jendela cetak, pilih "Simpan sebagai PDF" untuk mendapat satu file berisi semua halaman.</p></details></div>`}
 function bindRapor(){if(!S.ks.length)return;
-  const sh=()=>{const s=S.ks[S.rp],pv=$('#pv');if(!s||!pv)return;pv.innerHTML=rapJ(s,S.rjuz||30);fitText(pv);
+  const sh=()=>{const s=S.ks[S.rp],pv=$('#pv');if(!s||!pv)return;pv.innerHTML=rapJ(s,S.rjuz||30);fitText(pv);isiRapor(s);
     const k=Math.min(1,($('#view').clientWidth-32)/793.7);pv.style.cssText=`transform:scale(${k});transform-origin:0 0;width:793.7px`;
     const w=$('#pvw');w.style.width=793.7*k+'px';w.style.height=1122.5*k+'px'};
   sh();$('#rsel').onchange=e=>{S.rp=+e.target.value;sh()};$('#rjz').onchange=e=>{S.rjuz=+e.target.value;sh()};
@@ -1832,11 +1837,8 @@ function ujPos(s){const t=targetNow(),e=lastSet(s,'tahfidz');if(!t||!t.tah||!e)r
   return {a,e}}
 function ujStatus(s,tanpaTanda){
   if(!tanpaTanda&&s.uj&&s.uj.mel)return 'Melampaui';
-  const q=ujPos(s);if(q)return q.a==='Tidak'?'':q.a;
   const p=s.pcTah&&s.pcTah.status;
-  if(p==='Melampaui'||p==='Tercapai')return p;
-  if(s.nj&&Object.values(s.nj).some(o=>o&&Object.values(o).some(Boolean)))return 'Melampaui';
-  return ''}
+  return p==='Melampaui'||p==='Tercapai'?p:''}
 const ujMel=(s,tanpaTanda)=>ujStatus(s,tanpaTanda)!=='';
 function ujVal(s,key,paksa){
   const n=ujNum((s.uj||{})[key]);
@@ -1851,13 +1853,11 @@ function ujTargetTeks(){const m=S.set,md=m.targetMode||'auto';let t=null;
   if(md==='auto')t=targetNow();else if(md!=='manual'){const p=md.split('-');t=(TGT[p[0]]||{})[p[1]]||null}
   if(t)return t.tl;
   return String(m.target||'').split(' / ')[0].replace(/^Tahfidz\s+/i,'').trim()}
-function ujCapai(s,paksa){const st=ujStatus(s);
-  if(paksa||st==='Melampaui')return 'MELAMPAUI TARGET';
-  const q=ujPos(s);if(q)return pcText({status:q.a,pos:''});
-  const p=s.pcTah||{};if(p.status)return pcText({status:p.status,pos:''});
-  return st?pcText({status:st,pos:''}):''}
+function ujCapai(s){
+  if(s.uj&&s.uj.mel)return 'MELAMPAUI TARGET';
+  const p=(s.pcTah&&s.pcTah.status)||'';return p?pcText({status:p,pos:''}):''}
 /* posisi hafalan sekarang = setoran tahfidz terbaru (cadangan: posisi pencapaian lama) */
-function ujPosTeks(s){const e=lastSet(s,'tahfidz');if(e)return e.pos||posTeks(e);return String((s.pcTah&&s.pcTah.pos)||'').trim()}
+function ujPosTeks(s){return String((s.pcTah&&s.pcTah.pos)||'').trim()}
 function ujKetTeks(s,paksa){return 'Hafalan sekarang:\n'+(ujPosTeks(s)||'-')+'\nStatus:\n'+(ujCapai(s,paksa)||'-')}
 /* Di bawah tabel (di luar tabel): target semester + skala nilai akhir */
 const ujBawah=()=>'Target semester: '+(ujTargetTeks()||'-')+'\n'+UJ_NOTE;
@@ -1901,7 +1901,7 @@ function ujRowHTML(s){const u=ujHitung(s,false),mel=ujMel(s),o=s.uj||{},oto=mel&
   <div class="uji">${inp('h','Target hafalan (1-50)',50,false,o.h||(mel?'50':''),oto)}${inp('k','Kelancaran (1-30)',30,false,o.k||'')}${inp('m','Makhroj & Tajwid (1-20)',20,false,o.m||'')}</div>
   <span class="ujt">${ujFmt(u.tot)}</span><span class="ujg">${u.huruf?u.huruf+' · '+u.pred:''}</span></div>`}
 function ujGridHTML(){
-  return `<div class="card"><p class="mut" style="margin:0 0 8px">Form Penilaian Ujian Tahfidz Semester I. Nilai masuk ke Bagian B rapor (judul "Ujian Tahfidz"). Nilai target hafalan otomatis 50 bila target semester sudah tercapai/dilampaui (dibaca dari setoran dan pencapaian; arah target An-Naba ke An-Nas, lalu tahap dari An-Nas balik ke An-Naba), tetapi tetap bisa diubah manual: ketik angka lain, kosongkan untuk kembali otomatis. ★ = tandai manual melampaui target. Enter = kolom berikutnya. Pilih kelompok Tahfidz di atas untuk menampilkan nama per kelompok.</p>
+  return `<div class="card"><p class="mut" style="margin:0 0 8px">Form Penilaian Ujian Tahfidz Semester I. Nilai masuk ke Bagian B rapor (judul "Ujian Tahfidz"). Nilai target hafalan otomatis 50 bila target semester sudah tercapai/dilampaui (dibaca dari pencapaian yang diisi guru; arah target An-Naba ke An-Nas, lalu tahap dari An-Nas balik ke An-Naba), tetapi tetap bisa diubah manual: ketik angka lain, kosongkan untuk kembali otomatis. ★ = tandai manual melampaui target. Enter = kolom berikutnya. Pilih kelompok Tahfidz di atas untuk menampilkan nama per kelompok.</p>
   <p class="mut" style="margin:0 0 8px"><b>Grade:</b> 86-100 Mumtaz (A) · 66-85 Jayyid Jiddan (B) · 41-65 Jayyid (C) · 1-40 Maqbul (D)</p>
   ${(()=>{const c=klpHitung('tahfidz');return c[1]+c[2]?klpSeg('ujkg','tahfidz',ujKg()):'<p class="mut" style="margin:0 0 8px">Belum ada kelompok Tahfidz. Atur di Siswa › Kelompok Tahfidz &amp; BTQ, lalu nama di sini terkelompok otomatis.</p>'})()}
   <p id="ujSum" style="margin:0 0 6px;font-weight:600">${ujSumHTML()}</p>
@@ -1915,7 +1915,7 @@ function ujBind(){const V=$('#view');V.ontouchstart=V.ontouchend=null;
     if(b.dataset.ujm!==undefined){S.in.uj=b.dataset.ujm==='1';S.in.ts=b.dataset.ujm==='2';const y=scrollY;render();scrollTo(0,y);return}
     if(b.dataset.ujkg!==undefined){S.in.ukg=+b.dataset.ujkg;const y=scrollY;render();scrollTo(0,y);return}
     if(b.dataset.ujmel){const s=S.ks.find(z=>z.id===b.dataset.ujmel);if(!s)return;
-      if(ujMel(s,true)&&!(s.uj&&s.uj.mel))return toast('Sudah terbaca tercapai/melampaui dari setoran atau pencapaian; nilai 50 otomatis.');
+      if(ujMel(s,true)&&!(s.uj&&s.uj.mel))return toast('Pencapaian sudah diisi tercapai/melampaui; nilai 50 otomatis.');
       s.uj=s.uj||{};if(s.uj.mel)delete s.uj.mel;else s.uj.mel=true;sv(s);ujSegar(s,true)}};
   V.oninput=e=>{const t=e.target;if(S.page!=='nilai'||!t.dataset||!t.dataset.uj)return;
     const s=S.ks.find(z=>z.id===t.dataset.s);if(!s)return;s.uj=s.uj||{};const v=t.value.trim();
@@ -1931,7 +1931,7 @@ function ujBind(){const V=$('#view');V.ontouchstart=V.ontouchend=null;
   V.onkeydown=e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.uj)return;e.preventDefault();
     const a=[...V.querySelectorAll('input[data-uj]:not(:disabled)')],i=a.indexOf(t);t.blur();if(a[i+1])a[i+1].focus()}}
 {const _vn=viewNilai,_bn=bindNilai,
-  tg=()=>`<div class="seg" style="margin-bottom:12px"><button data-ujm="0" class="${S.in.uj||S.in.ts?'':'on'}">Nilai per juz</button><button data-ujm="1" class="${S.in.uj&&!S.in.ts?'on':''}">Ujian Tahfidz</button><button data-ujm="2" class="${S.in.ts?'on':''}">Tasmi</button></div>`;
+  tg=()=>`<div class="seg" style="margin-bottom:12px"><button data-ujm="0" class="${S.in.uj||S.in.ts?'':'on'}">Nilai per juz</button><button data-ujm="1" class="${S.in.uj&&!S.in.ts?'on':''}">B · Ujian Tahfidz</button><button data-ujm="2" class="${S.in.ts?'on':''}">Tasmi</button></div>`;
   viewNilai=function(){if(!S.ks.length)return _vn();
     if(S.in.ts)return `<h1>Input Nilai</h1>${tg()}${tsmIsi()}`;
     if(S.in.uj)return `<h1>Input Nilai</h1>${tg()}${ujGridHTML()}`;
@@ -1969,7 +1969,7 @@ function tahapJuz(j){const L=juzSurat(j),tot=L.reduce((a,x)=>a+x.hi-x.lo+1,0),h=
   const x=L[k],m={n:x.n,ayat:x.lo+(h-c)-1},nx=m.ayat<x.hi?{n:m.n,ayat:m.ayat+1}:{n:L[k+1].n,ayat:L[k+1].lo},aw=L[0],ak=L[L.length-1];
   return {total:tot,t1:{jml:h,a:{n:aw.n,ayat:aw.lo},b:m},t2:{jml:tot-h,a:nx,b:{n:ak.n,ayat:ak.hi}}}}
 const rngTeks=r=>`${SN[r.a.n-1]} ${r.a.ayat} – ${SN[r.b.n-1]} ${r.b.ayat}`;
-function itemsJuz(tab){const j=jzIn(),T=TABS.find(x=>x[0]===tab)[2];if(j===30)return T();
+function itemsJuz(tab){const j=jzIn(),T=TABS.find(x=>x[0]===tab)[2];if(j===30||tab==='pc')return T();
   const jz=o=>Object.assign(o,{jz:j});
   if(tab==='tahfidz')return juzTiga(j).flatMap(jj=>juzSurat(jj).map(x=>Object.assign(I1(`Juz ${jj} · ${x.n}. ${x.nama}${x.lo>1||x.hi<NS[x.n-1]?` (ayat ${x.lo}–${x.hi})`:''}`,'surat',x.n,SO),{jz:jj})));
   if(tab==='tahap')return juzTiga(j).flatMap(jj=>{const p=tahapJuz(jj);return [['Tahap I',p.t1],['Tahap II',p.t2]].map(([l,r],i)=>Object.assign(I1(`Juz ${jj} · ${l} (${rngTeks(r)})`,'tahap',i,AO),{jz:jj}))});
@@ -2081,7 +2081,7 @@ function kartuCad(){if(!S.ks.length)return '';const c=S.cad,h=c?selHari(c.slice(
 function cekLengkap(list,juz){const j0=S.in.juz,rs=[];
   try{const its=[];
     if(juz===30){S.in.juz=30;['tahfidz','btq','pc','tahap'].forEach(k=>its.push(...itemsJuz(k)))}
-    else{S.in.juz=juz;['tahfidz','btq','tahap'].forEach(k=>its.push(...itemsJuz(k)))}
+    else{S.in.juz=juz;['tahfidz','btq','pc','tahap'].forEach(k=>its.push(...itemsJuz(k)))}
     list.forEach(s=>{const n=its.filter(it=>!(val(s,it)||(it.pc&&it.jz&&(s[it.ob]||{}).status))).length+ujKurang(s,juz);if(n)rs.push({s,n})})}
   finally{S.in.juz=j0}
   if(!rs.length)return true;
@@ -2544,7 +2544,7 @@ function xlLedger(G){const sis=S.ks,cols=[],grp=[],add=(h,w,key,s8,s9,g,hid)=>co
     const R=s=>(s.rj&&s.rj[G])||{},a0=c;
     [['Tajwid','tjT'],['Makhroj','mkT'],['Murojaah','mrT'],['KELANCARAN','kl'],['TAJWID','tjB'],['MAKHROJ','mkB'],['MENULIS','mn'],['MEMBACA','mb']].forEach(([l,k],i)=>{(idx.asp||(idx.asp={}))[k]=c++;add(l,10,s=>(R(s).aspek||{})[k],i<3?52:55,i<3?52:55)});
     grp.push(['TAHFIDZ',a0,a0+2,31,19,19],['BTQ',a0+3,a0+7,32,19,19]);
-    idx.pcB=c++;add('BTQ',22,s=>pcBtqSetoran(s),51,77);idx.pcT=c++;add('Tahfidz',23.43,()=>'MELAMPAUI TARGET',51,77);grp.push(['Pencapaian',c-2,c-1,34,22,22]);
+    idx.pcB=c++;add('BTQ',22,s=>(s.pcBTQ.raw||pcText(s.pcBTQ)),51,77);idx.pcT=c++;add('Tahfidz',23.43,s=>(s.pcTah.raw||pcText(s.pcTah)),51,77);grp.push(['Pencapaian',c-2,c-1,34,22,22]);
     const t0=c;tg.forEach(jj=>{idx.tahap[jj]=[c,c+1];[0,1].forEach(i=>{c++;add(`Juz ${jj} T${i+1}`,10,s=>(((s.rj&&s.rj[jj])||{}).tahap||[])[i],57,57)})});grp.push(['Tahapan',t0,c-1,37,19,22]);
   }
   const nc=4+cols.length+1,gc=nc;/* kolom terakhir = guru tahfidz (tanda tangan rapor per kelompok) */
@@ -2993,6 +2993,26 @@ if(typeof window!=='undefined'){
   document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#admTgl');if(!b)return;if(adminOn())adminKeluar();else adminMasuk('Masuk sebagai admin.');try{render()}catch(_){}})}
 {const vp=VIEWS.setelan;if(vp)VIEWS.setelan=function(){const h=vp.apply(this,arguments);const on=adminOn();
   const kartu=`<div class="card admCard"><h3>Admin</h3><p class="mut">${on?'<b>Mode admin aktif di tab ini.</b> ':''}Fitur yang bisa mengubah data semua guru (hapus siswa, impor, gabung siswa ganda, pulihkan cadangan, naik kelas, tempel/salin kelas, reset) hanya bisa dipakai admin. Ditandai 🔒.</p><button class="btn ${on?'ghost':''}" id="admTgl">${on?'Keluar admin':'Masuk admin'}</button></div>`;const c=h.indexOf('</h1>');return c>=0?h.slice(0,c+5)+kartu+h.slice(c+5):kartu+h}}
+/* ===== v1.117: daftar "Isi rapor" di halaman Rapor -> lompat ke tempat pengisian tiap bagian ===== */
+function isiRapor(s){const el=$('#isiRp');if(!el)return;const juz=juzLead(S.rjuz||30),j0=S.in.juz;S.in.juz=juz;
+  const hit=t=>{const its=itemsJuz(t),n=its.filter(it=>val(s,it)).length;return [n,its.length]};
+  const R=[['tahfidz','A. Nilai surat',hit('tahfidz')],['uj','B. Ujian Tahfidz',[3-ujKurang(s,juz),3]],
+    ['pc','B. Hafalan sekarang & status',[s.pcTah.status?1:0,1]],['btq','C. Nilai BTQ (1–5)',hit('btq')],
+    ['pc','C. Pencapaian BTQ (6)',[s.pcBTQ.status?1:0,1]],['tahap','D. Tahapan',hit('tahap')],
+    ['siswa','Nama, NIS, NISN',[(s.nis?1:0)+(s.nisn?1:0),2]],['setelan','Target & tanda tangan',null]];
+  S.in.juz=j0;
+  el.innerHTML='<h3>Isi rapor siswa ini</h3><p class="mut" style="margin:4px 0 8px">Ketuk bagian yang mau diisi.</p>'+R.map(([k,l,c])=>`<button type="button" data-isi="${k}"><span>${l}</span><small class="${c&&c[0]>=c[1]?'ok':''}">${!c?'Pengaturan':c[0]>=c[1]?'✓ terisi':c[0]+'/'+c[1]} ›</small></button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('[data-isi]');if(!b)return;const k=b.dataset.isi;
+    if(k==='siswa'||k==='setelan'){go(k);return scrollTo(0,0)}
+    Object.assign(S.in,{juz,mode:'siswa',cp:false,fb:false,nkg:0,ukg:0,i:S.rp,j:0,uj:k==='uj',ts:false,balik:true});if(k!=='uj')S.in.tab=k;
+    go('nilai');scrollTo(0,0);
+    if(k==='uj'){const r=document.querySelector(`.ujr[data-r="${CSS.escape(s.id)}"]`);if(r){r.scrollIntoView({block:'center'});r.classList.add('sorot')}}}}
+const _renderIsi=render;
+render=function(){_renderIsi.apply(this,arguments);
+  if(S.page!=='nilai'){S.in.balik=false;return}
+  if(!S.in.balik)return;const h=$('#view h1');if(!h)return;const b=document.createElement('button');
+  b.type='button';b.className='sm';b.id='balikRp';b.textContent='‹ Kembali ke rapor';b.style.marginBottom='8px';
+  b.onclick=e=>{e.stopPropagation();go('rapor');scrollTo(0,0)};h.before(b)};
 const ALAB=['Tajwid','Makhroj','Murojaah','Kelancaran','Tajwid','Makhroj','Menulis','Membaca'];
 async function ekspor(){if(!S.ks.length)return toast('Belum ada siswa untuk diekspor.');
   try{await loadX()}catch(_){return toast('Pustaka Excel gagal dimuat. Sambungkan internet sekali, lalu coba lagi.')}
@@ -3040,7 +3060,7 @@ function viewDash(){const N=S.ks.length,kls=esc(S.set.kelas);
   <div class="card"><h3>Progres input leger</h3><div class="big">${prog}%</div><div class="pg"><span style="width:${prog}%"></span></div><p class="mut" style="margin-top:6px">Item yang tampil di rapor (surat 1–37, aspek, pencapaian, tahapan).</p></div></div>
   <div class="grid" style="margin-top:16px">
   <div class="card"><h3>Distribusi predikat</h3>${donut(BW.map(([l,c])=>[l,cnt[l],c]))}</div>
-  <div class="card"><h3>Capaian target</h3>${S.ks.every(s=>!(s.pcTah&&s.pcTah.status)&&!(s.pcBTQ&&s.pcBTQ.status))?'<p class="mut">Belum ada data pencapaian. Terisi otomatis dari Setoran, atau isi di Input Nilai › Pencapaian.</p>':targetBar('Target tahfidz','pcTah')+targetBar('Target BTQ','pcBTQ')}</div>
+  <div class="card"><h3>Capaian target</h3>${S.ks.every(s=>!(s.pcTah&&s.pcTah.status)&&!(s.pcBTQ&&s.pcBTQ.status))?'<p class="mut">Belum ada data pencapaian. Isi di Input Nilai › Pencapaian.</p>':targetBar('Target tahfidz','pcTah')+targetBar('Target BTQ','pcBTQ')}</div>
   <div class="card"><h3>Radar aspek (rata-rata kelas, skala 50–100)</h3>${av.every(v=>v===null)?'<p class="mut">Belum ada nilai aspek. Radar muncul setelah nilai aspek (Tajwid, Makhroj, dst.) diisi.</p>':radar(av.map(v=>v===null?50:v),['Tajwid (T)','Makhroj (T)','Murojaah','Kelancaran','Tajwid (B)','Makhroj (B)','Menulis','Membaca'])}${av.every(v=>v===null)?'':'<p class="mut" style="text-align:center">T = Tahfidz · B = BTQ</p>'}</div></div>
   ${kartuSetor()}
   <div class="card" style="margin-top:16px"><h3>Perlu perhatian (${perlu.length})</h3>${perlu.length?perlu.slice(0,8).map(a=>`<div class="att"><div><b>${a.s.no}. ${esc(a.s.nama)}</b><span class="mut">${a.r.join(' · ')}</span></div><button class="sm" data-fix="${a.s.id}">Isi</button></div>`).join('')+(perlu.length>8?`<p class="mut" style="margin-top:8px">dan ${perlu.length-8} siswa lainnya.</p>`:''):'<p class="mut">Semua siswa lengkap dan tanpa catatan. 👍</p>'}</div>
