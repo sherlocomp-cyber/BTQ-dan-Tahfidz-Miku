@@ -4,7 +4,7 @@ Dibuat oleh `node tools/peta.js` dari isi `src/`. Jalankan ulang setelah menamba
 Urutan berkas di folder = urutan di `index.html` (nama berawalan angka; sisipkan `015-…` di antara `010` dan `020`).
 Semua berkas `src/app/` berbagi **satu lingkup global** (satu `<script>`): tidak ada import/export.
 
-Versi aplikasi saat peta dibuat: **v1.122**
+Versi aplikasi saat peta dibuat: **v1.123**
 
 ## JavaScript aplikasi — `src/app/`
 

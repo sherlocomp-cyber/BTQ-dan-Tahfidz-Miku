@@ -919,7 +919,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.122';
+const VERSI='v1.123';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -1790,7 +1790,7 @@ function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=Object.
   const asp=(h,rows,tail)=>tbl([8,110,28,32],tr(5,`<td class="rj-b rj-sec" style="border:0" colspan="4"><span>${h}</span></td>`)+
     tr(6.2,`<td class="rj-b rj-h rj-bl">NO.</td><td class="rj-b rj-h">ASPEK</td><td class="rj-b rj-h">NILAI</td><td class="rj-b rj-h rj-br">KETERANGAN</td>`.replace(/>(NO\.|ASPEK|NILAI|KETERANGAN)</g,'><span>$1</span><'))+
     rows.map(([n,l,v,pcF],i)=>{const last=i===rows.length-1;
-      return pcF?tr(4.5,`<td class="rj-b rj-bl rj-bb"><span>${n}</span></td><td class="rj-b rj-l rj-a rj-pc rj-bb"><span>${E(l)}</span></td><td class="rj-b rj-l rj-a rj-pc rj-br rj-bb" colspan="2"><span>${E(v)}</span></td>`)
+      return pcF?tr(4.5,`<td class="rj-b rj-bl rj-bb"><span>${n}</span></td><td class="rj-b rj-l rj-a rj-pc rj-bb"><span>${E(l)}</span></td><td class="rj-b rj-l rj-a rj-pc rj-br rj-bb" colspan="2"><span class="fit">${E(v)}</span></td>`)
       :tr(4.5,`<td class="rj-b rj-bl"><span>${n}</span></td><td class="rj-b rj-l rj-a"><span>${E(l)}</span></td><td class="rj-b"><span>${E(v)}</span></td><td class="rj-b rj-br"></td>`)}).join('')).replace('<table class="rp">','<table class="rp" style="margin-top:1mm">');
   const tB=ujRaporJuz(s,tbl,tr,E);
   const tC=asp('C.  BTQ',[[1,'Kelancaran',A.kl||''],[2,'Tajwid',A.tjB||''],[3,'Makhroj',A.mkB||''],[4,'Menulis Hijaiyah',A.mn||''],[5,'Membaca Harian',A.mb||''],[6,'P E N C A P A I A N',pcv(pcBtqKini(s)),1]]);
