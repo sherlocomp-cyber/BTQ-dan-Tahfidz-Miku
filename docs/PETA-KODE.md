@@ -4,7 +4,7 @@ Dibuat oleh `node tools/peta.js` dari isi `src/`. Jalankan ulang setelah menamba
 Urutan berkas di folder = urutan di `index.html` (nama berawalan angka; sisipkan `015-…` di antara `010` dan `020`).
 Semua berkas `src/app/` berbagi **satu lingkup global** (satu `<script>`): tidak ada import/export.
 
-Versi aplikasi saat peta dibuat: **v1.121**
+Versi aplikasi saat peta dibuat: **v1.122**
 
 ## JavaScript aplikasi — `src/app/`
 
@@ -14,7 +14,7 @@ Versi aplikasi saat peta dibuat: **v1.121**
 | `app/020-data-indexeddb-stores-kv-pengaturan.js` | 1.8 KB | _DATA: IndexedDB (stores: kv = pengaturan, siswa)_ — `DB` `DEFAULT` `FIELDS` |
 | `app/030-otomatis-semester-tahun-pelajaran.js` | 1.1 KB | _OTOMATIS: semester, tahun pelajaran, tanggal rapor (mengikuti tanggal hari ini)_ — `AUTO_K` `isoHari` `tglParse` `autoSet` |
 | `app/040-state.js` | 0.1 KB | _STATE_ — `S` |
-| `app/050-ui.js` | 25.2 KB | _UI_ — `$` `IC` `TAMPIL` `NAV_INTI` `PAGES` `buildNav` `go` `TEMA_OK` `theme` …(+8) |
+| `app/050-ui.js` | 25.3 KB | _UI_ — `$` `IC` `TAMPIL` `NAV_INTI` `PAGES` `buildNav` `go` `TEMA_OK` `theme` …(+8) |
 | `app/060-siswa-crud-tempel-impor-excel.js` | 0.8 KB | _SISWA: CRUD, tempel, impor Excel_ — `newId` `ALIAS_NAMA` `nm` `blank` `cmpNama` `persist` |
 | `app/070-v1-34-multi-kelas-1a-6b-s-siswa-semua.js` | 16.4 KB | _v1.34: MULTI-KELAS (1A–6B). S.siswa = semua siswa; S.ks = siswa kelas aktif; pengaturan per kelas di S.set.kls_ — `KLS_ALL` `KLS_R` `klsOk` `klsBawaan` `kelasSimpan` `kelasMuat` `ksBuat` `klsTerap` `klsPerlu` …(+21) |
 | `app/080-v1-35-halaman-kelas-12-kartu-1a-6b.js` | 7.2 KB | _v1.35: halaman KELAS (12 kartu 1A–6B), impor/tambah siswa per kelas, guru per kelompok per kelas_ — `klsData` `klsGuruT` `klsJml` `klsKartu` `kelasNaik` `kelasHapus` |
@@ -31,7 +31,7 @@ Versi aplikasi saat peta dibuat: **v1.121**
 | `app/190-data-rp.js` | 7.5 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/200-data-logo-def.js` | 32.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/210-rapor-render-persis-tata-letak-excel-lanjutan.js` | 2.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). `rval` `raporHTML` `fitText` `cetak` |
-| `app/220-v1-8-rapor-juz-29-1.js` | 10.8 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `nsTerisi` `juzTerisi` `juz30Terisi` `kurangBC` `cetakTerisi` `viewRapor` `bindRapor` |
+| `app/220-v1-8-rapor-juz-29-1.js` | 12.3 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `nsTerisi` `juzTerisi` `juz30Terisi` `kurangBC` `cetakTerisi` `cetakKlp` `klpCetakHTML` …(+2) |
 | `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 13.2 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+21) |
 | `app/240-v1-6-migrasi-kontrol-tanggal-semester.js` | 1.2 KB | _v1.6: MIGRASI + KONTROL TANGGAL/SEMESTER/TAHUN (idempoten)_ — `migrasi` `kontrolTgl` |
 | `app/250-v1-7-input-nilai-juz-29-1.js` | 2.5 KB | _v1.7: INPUT NILAI JUZ 29-1_ — `PKT` `rjGet` `ob` `tahapJuz` `rngTeks` `itemsJuz` `BTQ_K` `btqLama` `btqNilai` …(+1) |
