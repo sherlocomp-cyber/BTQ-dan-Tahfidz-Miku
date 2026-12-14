@@ -2,7 +2,7 @@
 
 Aplikasi web satu file (PWA) untuk mencatat setoran harian, nilai, dan mencetak rapor **BTQ** dan **Tahfidz** di madrasah. Berjalan di browser HP maupun komputer, bisa dipakai tanpa internet, dan bisa dibungkus menjadi APK dengan Capacitor.
 
-Versi saat ini: **v1.120**
+Versi saat ini: **v1.121**
 
 ## Fitur
 
@@ -89,6 +89,7 @@ Catatan: kode aplikasi memanggil plugin native `PrintHelper` (dialog cetak Andro
 
 ## Riwayat singkat
 
+- **v1.121** — Posisi hafalan tahfidz di rapor otomatis mengikuti setoran terakhir; status tahfidz (Melampaui/Tercapai/Tidak tercapai) tetap diisi guru. Pencapaian BTQ (posisi dan status) sepenuhnya otomatis dari setoran BTQ terakhir.
 - **v1.120** — "Cetak semua juz terisi" mencetak semua juz yang terisi sekaligus per siswa: Juz 30 (bila ada nilai surat) dan Juz 29 ke bawah; Juz 30 bisa dimatikan lewat kotak centang.
 
 - **v1.118** — Bagian C (BTQ) kini sama untuk rapor semua juz (diisi sekali di Input Nilai › C · BTQ; nilai lama per paket juz otomatis dipakai bila masih kosong). Halaman Rapor: tombol "Cetak semua juz terisi" (satu siswa, satu kelas, atau terpilih) mencetak semua rapor Juz 29 ke bawah yang sudah ada nilai suratnya.

@@ -50,7 +50,7 @@ function quranFields(){const L=ST.juz?juzSurat(+ST.juz):[],cur=L.find(x=>x.n===+
   <label class="ck"><input type="checkbox" data-f="selesai"${ST.selesai?' checked':''}> Selesai (surat ini tuntas)</label>`}
 function viewSetoran(){const N=S.ks.length;
   if(!N)return `<h1>Setoran Harian</h1><div class="card"><p class="mut">Belum ada siswa. Tambahkan atau impor dulu di halaman Siswa.</p></div>`;
-  ST.i=Math.min(ST.i,N-1);{const q=urutSetor(ST.j);if(!q.length)return viewSetoranKosong();if(!q.includes(ST.i)){ST.i=q[0];prefillSt()}}const s=S.ks[ST.i],last=lastSet(s,ST.j),pc=ST.j==='tahfidz'?s.pcTah:s.pcBTQ;
+  ST.i=Math.min(ST.i,N-1);{const q=urutSetor(ST.j);if(!q.length)return viewSetoranKosong();if(!q.includes(ST.i)){ST.i=q[0];prefillSt()}}const s=S.ks[ST.i],last=lastSet(s,ST.j),pc=ST.j==='tahfidz'?pcTahKini(s):pcBtqKini(s);
   const qg=urutSetor(ST.j),Ng=qg.length,sudah=qg.filter(k=>sdHari(S.ks[k],ST.j)).length,tdk=qg.filter(k=>!sdHari(S.ks[k],ST.j)&&stAda(S.ks[k],ST.j)).length;
   const sw=(k,t)=>`<button class="${ST.j===k?'on':''}" data-j="${k}">${t}</button>`;
   let f;
@@ -70,7 +70,7 @@ function viewSetoran(){const N=S.ks.length;
   return `<h1>Setoran Harian</h1><div class="stw"><div class="stA">${tgc}</div><div class="stB"><div class="seg" style="margin-bottom:12px">${sw('tahfidz','Tahfidz')}${sw('btq','BTQ')}</div>${klpSeg('kg',ST.j,ST.kg[ST.j])}</div><div class="stQ">${stQueue()}</div><div class="stC">
   <div class="card"><div class="nav"><button class="sm" data-snav="-1" aria-label="Sebelumnya">‹</button><div class="mid"><select id="stsel">${urutSetor(ST.j).map(k=>{const x=S.ks[k];return `<option value="${k}"${k===ST.i?' selected':''}>${sdHari(x,ST.j)?'✓ ':stAda(x,ST.j)?'✗ ':mdr(x,ST.j)?'⏭ ':''}${x.no}. ${esc(x.nama)}</option>`}).join('')}</select></div><button class="sm" data-snav="1" aria-label="Berikutnya">›</button></div>
    <div class="stS"><p class="mut stI">Sudah setor ${tglF(ST.tgl)}: ${sudah} dari ${Ng}${tdk?` • tidak setor ${tdk}`:''} • sisa ${Ng-sudah-tdk} • terakhir setor: ${tglAkhir(s,ST.j)?tglF(tglAkhir(s,ST.j)):'belum pernah'}</p><button class="sm" id="stUrut" title="${ST.urut==='auto'?'Urutan: terlama belum setor. Ketuk untuk ganti ke nomor absen':'Urutan: nomor absen. Ketuk untuk ganti ke otomatis'}">${ST.urut==='auto'?'Urut: terlama':'Urut: absen'}</button></div>
-   <div class="last">${last?`Posisi terakhir: <b>${esc(last.pos)}</b> • ${tglF(last.tgl)}`:'Belum ada setoran.'}${pc.status?`<br>Di rapor: <b>${esc(pcText(pc))}</b>`:''}</div>
+   <div class="last">${last?`Posisi terakhir: <b>${esc(last.pos)}</b> • ${tglF(last.tgl)}`:'Belum ada setoran.'}${pc.status?`<br>Di rapor: <b>${esc(pcText(pc))}</b>`:ST.j==='tahfidz'&&last?`<br>Di rapor: <b>${esc(pc.pos)}</b> (status belum diisi)`:''}</div>
    <div class="fl" style="margin-top:14px"><label>Tanggal<input type="date" data-f="tgl" value="${ST.tgl}"></label>${f}
     ${stHk()}
     ${stLain(s)}

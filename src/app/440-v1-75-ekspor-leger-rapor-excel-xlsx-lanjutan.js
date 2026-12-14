@@ -15,7 +15,7 @@ function xlLedger(G){const sis=S.ks,cols=[],grp=[],add=(h,w,key,s8,s9,g,hid)=>co
     for(let i=0;i<11;i++)add(i+1,3.43,s=>(s.doa||{})[i+1],51,76,'doa',!has(s=>(s.doa||{})[i+1]));grp.push(['DOA',67,77,28,19,19]);
     const AL=['Tajwid','Makhroj','Murojaah','KELANCARAN','TAJWID','MAKHROJ','MENULIS','MEMBACA'],AW=[9.43,9.86,10.29,10.57,9.71,10,11.29,10.29];
     AL.forEach((l,i)=>add(l,AW[i],s=>(s.aspek||{})[ASPEK[i]],i<3?52:55,i<3?52:55));grp.push(['TAHFIDZ',78,80,31,19,19],['BTQ',81,85,32,19,19]);
-    add('BTQ',22,s=>(s.pcBTQ.raw||pcText(s.pcBTQ)),51,77);add('Tahfidz',23.43,s=>(s.pcTah.raw||pcText(s.pcTah)),51,77);grp.push(['Pencapaian',86,87,34,22,22]);
+    add('BTQ',22,s=>(pcBtqKini(s).raw||pcText(pcBtqKini(s))),51,77);add('Tahfidz',23.43,s=>(pcTahKini(s).raw||pcText(pcTahKini(s))),51,77);grp.push(['Pencapaian',86,87,34,22,22]);
     for(let i=0;i<5;i++)add('Tahap '+(i+1),9.14,s=>(s.tahap||[])[i],57,57);grp.push(['Tahapan',88,92,37,19,22]);
   }else{
     const tg=juzTiga(G);let c=5;idx.surat={};idx.tahap={};
@@ -23,7 +23,7 @@ function xlLedger(G){const sis=S.ks,cols=[],grp=[],add=(h,w,key,s8,s9,g,hid)=>co
     const R=s=>(s.rj&&s.rj[G])||{},a0=c;
     [['Tajwid','tjT'],['Makhroj','mkT'],['Murojaah','mrT'],['KELANCARAN','kl'],['TAJWID','tjB'],['MAKHROJ','mkB'],['MENULIS','mn'],['MEMBACA','mb']].forEach(([l,k],i)=>{(idx.asp||(idx.asp={}))[k]=c++;add(l,10,s=>BTQ_K.includes(k)?btqNilai(s,k):(R(s).aspek||{})[k],i<3?52:55,i<3?52:55)});
     grp.push(['TAHFIDZ',a0,a0+2,31,19,19],['BTQ',a0+3,a0+7,32,19,19]);
-    idx.pcB=c++;add('BTQ',22,s=>(s.pcBTQ.raw||pcText(s.pcBTQ)),51,77);idx.pcT=c++;add('Tahfidz',23.43,s=>(s.pcTah.raw||pcText(s.pcTah)),51,77);grp.push(['Pencapaian',c-2,c-1,34,22,22]);
+    idx.pcB=c++;add('BTQ',22,s=>(pcBtqKini(s).raw||pcText(pcBtqKini(s))),51,77);idx.pcT=c++;add('Tahfidz',23.43,s=>(pcTahKini(s).raw||pcText(pcTahKini(s))),51,77);grp.push(['Pencapaian',c-2,c-1,34,22,22]);
     const t0=c;tg.forEach(jj=>{idx.tahap[jj]=[c,c+1];[0,1].forEach(i=>{c++;add(`Juz ${jj} T${i+1}`,10,s=>(((s.rj&&s.rj[jj])||{}).tahap||[])[i],57,57)})});grp.push(['Tahapan',t0,c-1,37,19,22]);
   }
   const nc=4+cols.length+1,gc=nc;/* kolom terakhir = guru tahfidz (tanda tangan rapor per kelompok) */

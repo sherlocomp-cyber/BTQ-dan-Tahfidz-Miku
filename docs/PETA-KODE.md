@@ -4,7 +4,7 @@ Dibuat oleh `node tools/peta.js` dari isi `src/`. Jalankan ulang setelah menamba
 Urutan berkas di folder = urutan di `index.html` (nama berawalan angka; sisipkan `015-…` di antara `010` dan `020`).
 Semua berkas `src/app/` berbagi **satu lingkup global** (satu `<script>`): tidak ada import/export.
 
-Versi aplikasi saat peta dibuat: **v1.120**
+Versi aplikasi saat peta dibuat: **v1.121**
 
 ## JavaScript aplikasi — `src/app/`
 
@@ -24,7 +24,7 @@ Versi aplikasi saat peta dibuat: **v1.120**
 | `app/120-v1-38-layar-pilih-kelas-kelas-default.js` | 7.0 KB | _v1.38: LAYAR PILIH KELAS, KELAS DEFAULT PER PERANGKAT (localStorage, tidak disinkron), ATUR PEMBAGIAN A/B_ — `kdGet` `kdSet` `gerbangTutup` `gerbangPilih` `gerbangKoor` `gerbangBuka` `kdKartu` `AB` `abTingkat` …(+4) |
 | `app/130-v1-41-orientasi-layar-otomatis-potret.js` | 2.1 KB | _v1.41: ORIENTASI LAYAR: Otomatis/Potret/Lanskap (per perangkat, ikut btqTampil). Screen Orientation API:_ — `ORI_MSG` `oriHP` `oriNote` `oriTerap` |
 | `app/140-v1-37-tampilan-mode-otomatis-hp-desktop.js` | 3.7 KB | _v1.37: TAMPILAN: mode Otomatis/HP/Desktop + perbesar/perkecil (per perangkat, disimpan di localStorage)_ — `TP_MQ` `tampilMq` `tampilTerap` `tampilSet` `tampilMuat` |
-| `app/150-input-nilai-per-siswa-geser-per-kolom.js` | 19.7 KB | _INPUT NILAI: per siswa (geser) & per kolom_ — `SURAT` `SO` `rng` `TABS` `ITEMS` `pcText` `val` `put` `sv` …(+32) |
+| `app/150-input-nilai-per-siswa-geser-per-kolom.js` | 20.2 KB | _INPUT NILAI: per siswa (geser) & per kolom_ — `SURAT` `SO` `rng` `TABS` `ITEMS` `pcText` `val` `put` `sv` …(+34) |
 | `app/160-setoran-harian-tahfidz-btq-otomatis-ke.js` | 3.3 KB | _SETORAN HARIAN (tahfidz & BTQ) -> otomatis ke Pencapaian rapor_ — `NS` `SN` `JS` `juzSurat` `TGT` `kelasNo` `smtNo` `targetNow` |
 | `app/170-v1-18-target-juz-30-otomatis-dropdown.js` | 19.3 KB | _v1.18: target Juz 30 otomatis/dropdown, guru per kelompok tahfidz, pencapaian Juz 29-1_ — `targetTeks` `targetOto` `guruRapor` `guruDaftar` `kontrolGuru` `kontrolTarget` `pcBtqSetoran` `tahProg` `autoSt` …(+13) |
 | `app/180-rapor-render-persis-tata-letak-excel.js` | 0.1 KB | _RAPOR: render persis tata letak Excel (data tata letak = RP)_ |
@@ -32,7 +32,7 @@ Versi aplikasi saat peta dibuat: **v1.120**
 | `app/200-data-logo-def.js` | 32.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/210-rapor-render-persis-tata-letak-excel-lanjutan.js` | 2.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). `rval` `raporHTML` `fitText` `cetak` |
 | `app/220-v1-8-rapor-juz-29-1.js` | 10.8 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `nsTerisi` `juzTerisi` `juz30Terisi` `kurangBC` `cetakTerisi` `viewRapor` `bindRapor` |
-| `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 12.2 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+19) |
+| `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 13.2 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+21) |
 | `app/240-v1-6-migrasi-kontrol-tanggal-semester.js` | 1.2 KB | _v1.6: MIGRASI + KONTROL TANGGAL/SEMESTER/TAHUN (idempoten)_ — `migrasi` `kontrolTgl` |
 | `app/250-v1-7-input-nilai-juz-29-1.js` | 2.5 KB | _v1.7: INPUT NILAI JUZ 29-1_ — `PKT` `rjGet` `ob` `tahapJuz` `rngTeks` `itemsJuz` `BTQ_K` `btqLama` `btqNilai` …(+1) |
 | `app/260-v1-9-urutan-otomatis-setoran.js` | 1.7 KB | _v1.9: URUTAN OTOMATIS SETORAN_ — `sdHari` `KL_OPSI` `KC_T` `KC_B` `ketGab` `mdr` `urutSetor` `nextSt` |
@@ -53,7 +53,7 @@ Versi aplikasi saat peta dibuat: **v1.120**
 | `app/410-v1-74-orientasi-diterapkan-ulang-saat.js` | 1.1 KB | _v1.74: ORIENTASI diterapkan ulang saat aplikasi dibuka / kembali ke depan =====_ — `ORI_ARM` `oriPasang` `oriBuka` |
 | `app/420-v1-75-ekspor-leger-rapor-excel-xlsx.js` | 0.6 KB | _v1.75: EKSPOR LEGER + RAPOR (Excel .xlsx): sheet "ledger N" dan "Rapot N" persis seperti berkas contoh penggun_ |
 | `app/430-data-xl-tpl.js` | 66.3 KB | **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
-| `app/440-v1-75-ekspor-leger-rapor-excel-xlsx-lanjutan.js` | 15.7 KB | `xlN2C` `xlSheet` `xlAda30` `xlAdaP` `xlLedger` `xlRapot` `XL_CRC` `xlCrc` `xlZip` …(+3) |
+| `app/440-v1-75-ekspor-leger-rapor-excel-xlsx-lanjutan.js` | 15.8 KB | `xlN2C` `xlSheet` `xlAda30` `xlAdaP` `xlLedger` `xlRapot` `XL_CRC` `xlCrc` `xlZip` …(+3) |
 | `app/450-v1-83-tahap-dinilai-per-surat-oleh.js` | 5.0 KB | _v1.83: Tahap dinilai per surat oleh koordinator. Nilai tiap surat langsung masuk s.surat (nilai surat di rapor_ — `TH_SR` `thIdx` `thRata` `thKunci` `thSampai` `TH_OTO` `thHitung` `thBersih` `thLengkap` …(+3) |
 | `app/460-v1-84-ui-ux-tahap-1-kelas-dipindah-dari.js` | 0.7 KB | _v1.84 (UI/UX Tahap 1): Kelas dipindah dari header ke Pengaturan (kartu di atas). Tautan umum: elemen ber-atrib_ |
 | `app/470-v1-85-ui-ux-tahap-2-layar-setoran-lebih.js` | 2.7 KB | _v1.85 (UI/UX Tahap 2): layar Setoran lebih ringan. Satu pilihan "Setelah setoran ini" menggantikan dua centang_ — `stHk` `stLain` |
@@ -65,7 +65,7 @@ Versi aplikasi saat peta dibuat: **v1.120**
 | `app/530-ekspor-leger-format-sama-dengan-sheet.js` | 0.1 KB | _EKSPOR LEGER (format sama dengan sheet 'ledger 30', bisa diimpor ulang)_ |
 | `app/540-v1-107-paksa-muat-ulang-bila-ada-versi.js` | 3.2 KB | _v1.107 PAKSA MUAT ULANG BILA ADA VERSI BARU (hanya halaman web, bukan APK)._ — `VER_N` `verLebih` `verWeb` `verSedang` `verTutup` `verMuat` `cekVersi` |
 | `app/550-v1-109-mode-admin-tanpa-firebase-auth.js` | 6.5 KB | _v1.109 MODE ADMIN (tanpa Firebase Auth). Fitur yang bisa merusak data SEMUA guru hanya bisa dibuka dengan kata_ — `ADMIN_H` `adminHash` `ADM_MEM` `adminOn` `adminMasuk` `adminKeluar` `ADMIN_SEL` `isiRapor` `_renderIsi` …(+2) |
-| `app/560-dashboard-analitik-svg-manual-tanpa.js` | 7.0 KB | _DASHBOARD & ANALITIK (SVG manual, tanpa pustaka, offline)_ — `NILAI` `BW` `predik` `nilaiS` `rata` `RI` `donut` `radar` `targetBar` …(+2) |
+| `app/560-dashboard-analitik-svg-manual-tanpa.js` | 7.1 KB | _DASHBOARD & ANALITIK (SVG manual, tanpa pustaka, offline)_ — `NILAI` `BW` `predik` `nilaiS` `rata` `RI` `donut` `radar` `targetBar` …(+2) |
 | `app/570-backup-restore.js` | 1.9 KB | _BACKUP / RESTORE_ — `backup` `restore` |
 | `app/580-impor-dari-aplikasi-rekap-nilai-siswa.js` | 0.1 KB | _IMPOR DARI APLIKASI REKAP NILAI (siswa + setoran tahfidz & BTQ)_ |
 | `app/590-data-rekap-bawaan.js` | 31.2 KB | **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |

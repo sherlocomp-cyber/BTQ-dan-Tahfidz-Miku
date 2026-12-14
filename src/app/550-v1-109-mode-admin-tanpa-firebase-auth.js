@@ -24,7 +24,7 @@ function isiRapor(s){const el=$('#isiRp');if(!el)return;const juz=juzLead(S.rjuz
   const hit=t=>{const its=itemsJuz(t),n=its.filter(it=>val(s,it)).length;return [n,its.length]};
   const R=[['tahfidz','A. Nilai surat',hit('tahfidz')],['uj','B. Ujian Tahfidz',[3-ujKurang(s,juz),3]],
     ['pc','B. Hafalan sekarang & status',[s.pcTah.status?1:0,1]],['btq','C. Nilai BTQ (1–5)',hit('btq')],
-    ['pc','C. Pencapaian BTQ (6)',[s.pcBTQ.status?1:0,1]],['tahap','D. Tahapan',hit('tahap')],
+    ['pc','C. Pencapaian BTQ (6)',[pcBtqKini(s).status?1:0,1]],['tahap','D. Tahapan',hit('tahap')],
     ['siswa','Nama, NIS, NISN',[(s.nis?1:0)+(s.nisn?1:0),2]],['setelan','Target & tanda tangan',null]];
   S.in.juz=j0;
   el.innerHTML='<h3>Isi rapor siswa ini</h3><p class="mut" style="margin:4px 0 8px">Ketuk bagian yang mau diisi.</p>'+R.map(([k,l,c])=>`<button type="button" data-isi="${k}"><span>${l}</span><small class="${c&&c[0]>=c[1]?'ok':''}">${!c?'Pengaturan':c[0]>=c[1]?'✓ terisi':c[0]+'/'+c[1]} ›</small></button>`).join('');
@@ -49,7 +49,7 @@ async function ekspor(){if(!S.ks.length)return toast('Belum ada siswa untuk diek
   ALAB.forEach((l,i)=>w(C('BZ',i)+'8',l));for(let i=0;i<5;i++)w(C('CJ',i)+'8','TAHAP '+(i+1));
   S.ks.forEach((s,k)=>{const r=9+k;ws['A'+r]={t:'n',v:s.no};w('B'+r,s.nis);w('C'+r,s.nisn);w('D'+r,s.nama);
     [['E','surat'],['BA','hadist'],['BO','doa']].forEach(([c0,key])=>Object.entries(s[key]||{}).forEach(([n,v])=>w(C(c0,+n-1)+r,v)));
-    ASPEK.forEach((k2,i)=>w(C('BZ',i)+r,s.aspek[k2]));w('CH'+r,s.pcBTQ.raw||pcText(s.pcBTQ));w('CI'+r,s.pcTah.raw||pcText(s.pcTah));
+    ASPEK.forEach((k2,i)=>w(C('BZ',i)+r,s.aspek[k2]));w('CH'+r,pcBtqKini(s).raw||pcText(pcBtqKini(s)));w('CI'+r,pcTahKini(s).raw||pcText(pcTahKini(s)));
     s.tahap.forEach((v,i)=>w(C('CJ',i)+r,v))});
   ws['!ref']='A1:CN'+(8+S.ks.length);const wb=U.book_new();U.book_append_sheet(wb,ws,'ledger 30');
   XLSX.writeFile(wb,`leger-btq-tahfidz-${new Date().toISOString().slice(0,10)}.xlsx`);toast('Leger diekspor.')}

@@ -26,7 +26,7 @@ function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=Object.
       return pcF?tr(4.5,`<td class="rj-b rj-bl rj-bb"><span>${n}</span></td><td class="rj-b rj-l rj-a rj-pc rj-bb"><span>${E(l)}</span></td><td class="rj-b rj-l rj-a rj-pc rj-br rj-bb" colspan="2"><span>${E(v)}</span></td>`)
       :tr(4.5,`<td class="rj-b rj-bl"><span>${n}</span></td><td class="rj-b rj-l rj-a"><span>${E(l)}</span></td><td class="rj-b"><span>${E(v)}</span></td><td class="rj-b rj-br"></td>`)}).join('')).replace('<table class="rp">','<table class="rp" style="margin-top:1mm">');
   const tB=ujRaporJuz(s,tbl,tr,E);
-  const tC=asp('C.  BTQ',[[1,'Kelancaran',A.kl||''],[2,'Tajwid',A.tjB||''],[3,'Makhroj',A.mkB||''],[4,'Menulis Hijaiyah',A.mn||''],[5,'Membaca Harian',A.mb||''],[6,'P E N C A P A I A N',pcv(s.pcBTQ),1]]);
+  const tC=asp('C.  BTQ',[[1,'Kelancaran',A.kl||''],[2,'Tajwid',A.tjB||''],[3,'Makhroj',A.mkB||''],[4,'Menulis Hijaiyah',A.mn||''],[5,'Membaca Harian',A.mb||''],[6,'P E N C A P A I A N',pcv(pcBtqKini(s)),1]]);
   const rD=tiga.flatMap((jj,ci)=>{const p=tahapJuz(jj),Tj=((s.rj&&s.rj[jj])||{}).tahap||[];
     return [[ci*2+1,`Juz ${jj} – Tahap I ( ${rngTeks(p.t1)} )`,Tj[0]||''],[ci*2+2,`Juz ${jj} – Tahap II ( ${rngTeks(p.t2)} )`,Tj[1]||'']]});
   const tD=asp('D.  TAHAPAN TAHFIDZ',rD);
@@ -34,7 +34,7 @@ function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=Object.
   const sg=tbl([89,89],tr(4.5,td('s3','Mengetahui,')+td('s3',m.tempat))+tr(4.5,td('s3','Kepala '+m.madrasah)+td('s3','Guru Tahfidz'))+tr(17,'')+tr(5,td('s64',m.kepala)+td('s64',m.guru))).replace('<table class="rp">','<table class="rp" style="margin-top:3mm">');
   return `<div class="page"><div class="rj-w">${ttl}${id}${tA}${tB}${tC}${tD}${lg}${sg}</div>
   <img class="lg" alt="" src="${S.set.logo||LOGO_DEF}" style="left:${g[0]}mm;top:${g[1]}mm;width:${g[2]}mm;height:${g[3]}mm"></div>`}
-const rapJ=(s,j)=>{const m=S.set,g0=m.guru;m.guru=guruRapor(s);try{return j===30?raporHTML(s):raporJuzHTML(s,juzLead(j))}finally{m.guru=g0}};
+const rapJ=(s,j)=>{const m=S.set,g0=m.guru;m.guru=guruRapor(s);try{return j===30?raporHTML({...s,pcBTQ:pcBtqKini(s)}):raporJuzHTML(s,juzLead(j))}finally{m.guru=g0}};
 /* v1.118: CETAK SEMUA JUZ TERISI. Rapor paket juz (29-28-27, 26-1-2, ...) dianggap terisi bila ada minimal satu nilai surat (selain "–") di salah satu juz paketnya. */
 const nsTerisi=v=>!!v&&v!=='-'&&v!=='–';
 const juzTerisi=s=>PKT.map(g=>g[0]).filter(l=>juzTiga(l).some(jj=>Object.values((s.nj&&s.nj[jj])||{}).some(nsTerisi)));

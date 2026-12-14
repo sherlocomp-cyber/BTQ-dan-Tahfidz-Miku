@@ -5,7 +5,7 @@ function almBaris(s){const t=lastSet(s,'tahfidz'),b=lastSet(s,'btq'),n=(s.setora
   r=(s.setoran||[]).slice().sort((x,y)=>x.tgl<y.tgl?1:x.tgl>y.tgl?-1:(y.t||0)-(x.t||0)).slice(0,6);
   return `<details class="card alm-r" style="margin-bottom:8px"><summary><b>${esc(s.nama)}</b><span class="mut"> · ${s.kelasLama?'dari '+esc(s.kelasLama)+' · ':''}${n} setoran</span></summary>
   <p class="mut" style="margin:8px 0 0">NIS ${esc(s.nis||'–')} · NISN ${esc(s.nisn||'–')}</p>
-  <p style="margin:8px 0 0"><b>Tahfidz:</b> ${t?esc(t.pos)+' <span class="mut">('+esc(tglF(t.tgl))+')</span>':'<span class="mut">belum ada setoran</span>'}${s.pcTah&&s.pcTah.status?`<br><span class="mut">Di rapor: ${esc(pcText(s.pcTah))}</span>`:''}</p>
+  <p style="margin:8px 0 0"><b>Tahfidz:</b> ${t?esc(t.pos)+' <span class="mut">('+esc(tglF(t.tgl))+')</span>':'<span class="mut">belum ada setoran</span>'}${s.pcTah&&s.pcTah.status?`<br><span class="mut">Di rapor: ${esc(pcText(pcTahKini(s)))}</span>`:''}</p>
   <p style="margin:8px 0 0"><b>BTQ:</b> ${b?esc(b.pos)+' <span class="mut">('+esc(tglF(b.tgl))+')</span>':'<span class="mut">belum ada setoran</span>'}${s.pcBTQ&&s.pcBTQ.status?`<br><span class="mut">Di rapor: ${esc(pcText(s.pcBTQ))}</span>`:''}</p>
   ${r.length?`<p class="mut" style="margin:10px 0 4px">Setoran terakhir</p>${r.map(e=>`<div class="att"><div><b>${e.j==='btq'?'BTQ':'Tahfidz'} · ${esc(e.pos||'')}</b><span class="mut">${esc(tglF(e.tgl))}${e.ket?' • '+esc(e.ket):''}</span></div></div>`).join('')}`:''}</details>`}
 function almIsi(){const L=almSar(),tot=S.siswa.filter(s=>s.kelas==='LULUS').length;

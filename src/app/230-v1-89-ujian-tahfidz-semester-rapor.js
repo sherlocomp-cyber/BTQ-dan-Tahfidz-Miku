@@ -40,7 +40,16 @@ function ujCapai(s){
   if(s.uj&&s.uj.mel)return 'MELAMPAUI TARGET';
   const p=(s.pcTah&&s.pcTah.status)||'';return p?pcText({status:p,pos:''}):''}
 /* posisi hafalan sekarang = setoran tahfidz terbaru (cadangan: posisi pencapaian lama) */
-function ujPosTeks(s){return String((s.pcTah&&s.pcTah.pos)||'').trim()}
+function ujPosTeks(s){return String(pcTahKini(s).pos||'').trim()}
+/* v1.121: posisi (surat/ayat) pencapaian tahfidz di rapor = setoran tahfidz terbaru; status (Melampaui/Tercapai/Tidak) tetap pilihan guru.
+   Dihitung saat dibaca, data siswa tidak ditulis ulang. Tanpa setoran: isian lama. */
+function pcTahKini(s){const p=s.pcTah||{status:'',pos:'',raw:''},e=lastSet(s,'tahfidz');if(!e)return p;
+  const x={status:p.status||'',pos:e.pos||posTeks(e)};x.raw=pcText(x)||x.pos;return x}
+/* v1.121: pencapaian BTQ sepenuhnya dari setoran BTQ terbaru (posisi + status vs target kelas/semester).
+   Melampaui = jilid Iqra di atas target, atau sudah Al-Qur'an padahal targetnya Iqra. Tanpa setoran: isian lama. */
+function pcBtqKini(s){const p=s.pcBTQ||{status:'',pos:'',raw:''},e=lastSet(s,'btq');if(!e)return p;
+  const t=targetNow(),lewat=!!t&&t.iqra!=='quran'&&(e.bm==='quran'||+e.iqra>t.iqra);
+  const x={status:lewat?'Melampaui':autoSt(s,'btq')||p.status||'',pos:e.pos||posTeks(e)};x.raw=pcText(x)||x.pos;return x}
 function ujKetTeks(s,paksa){return 'Hafalan sekarang:\n'+(ujPosTeks(s)||'-')+'\nStatus:\n'+(ujCapai(s,paksa)||'-')}
 /* Di bawah tabel (di luar tabel): target semester + skala nilai akhir */
 const ujBawah=()=>'Target semester: '+(ujTargetTeks()||'-')+'\n'+UJ_NOTE;
