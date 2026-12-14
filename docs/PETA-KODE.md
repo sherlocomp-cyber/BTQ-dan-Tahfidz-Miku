@@ -4,7 +4,7 @@ Dibuat oleh `node tools/peta.js` dari isi `src/`. Jalankan ulang setelah menamba
 Urutan berkas di folder = urutan di `index.html` (nama berawalan angka; sisipkan `015-…` di antara `010` dan `020`).
 Semua berkas `src/app/` berbagi **satu lingkup global** (satu `<script>`): tidak ada import/export.
 
-Versi aplikasi saat peta dibuat: **v1.118**
+Versi aplikasi saat peta dibuat: **v1.120**
 
 ## JavaScript aplikasi — `src/app/`
 
@@ -31,7 +31,7 @@ Versi aplikasi saat peta dibuat: **v1.118**
 | `app/190-data-rp.js` | 7.5 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/200-data-logo-def.js` | 32.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/210-rapor-render-persis-tata-letak-excel-lanjutan.js` | 2.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). `rval` `raporHTML` `fitText` `cetak` |
-| `app/220-v1-8-rapor-juz-29-1.js` | 10.7 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `nsTerisi` `juzTerisi` `kurangBC` `cetakTerisi` `viewRapor` `bindRapor` |
+| `app/220-v1-8-rapor-juz-29-1.js` | 10.8 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `nsTerisi` `juzTerisi` `juz30Terisi` `kurangBC` `cetakTerisi` `viewRapor` `bindRapor` |
 | `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 12.2 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+19) |
 | `app/240-v1-6-migrasi-kontrol-tanggal-semester.js` | 1.2 KB | _v1.6: MIGRASI + KONTROL TANGGAL/SEMESTER/TAHUN (idempoten)_ — `migrasi` `kontrolTgl` |
 | `app/250-v1-7-input-nilai-juz-29-1.js` | 2.5 KB | _v1.7: INPUT NILAI JUZ 29-1_ — `PKT` `rjGet` `ob` `tahapJuz` `rngTeks` `itemsJuz` `BTQ_K` `btqLama` `btqNilai` …(+1) |
