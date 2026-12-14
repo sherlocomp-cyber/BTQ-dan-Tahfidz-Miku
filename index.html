@@ -919,7 +919,7 @@ dialog.nlsheet{width:min(94vw,480px);max-height:85vh;padding:12px;border:1px sol
 </script>
 <script>
 'use strict';
-const VERSI='v1.123';
+const VERSI='v1.124';
 /* ===== DATA: IndexedDB (stores: kv = pengaturan, siswa) ===== */
 const DB={
   db:null,
@@ -1801,7 +1801,12 @@ function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=Object.
   const sg=tbl([89,89],tr(4.5,td('s3','Mengetahui,')+td('s3',m.tempat))+tr(4.5,td('s3','Kepala '+m.madrasah)+td('s3','Guru Tahfidz'))+tr(17,'')+tr(5,td('s64',m.kepala)+td('s64',m.guru))).replace('<table class="rp">','<table class="rp" style="margin-top:3mm">');
   return `<div class="page"><div class="rj-w">${ttl}${id}${tA}${tB}${tC}${tD}${lg}${sg}</div>
   <img class="lg" alt="" src="${S.set.logo||LOGO_DEF}" style="left:${g[0]}mm;top:${g[1]}mm;width:${g[2]}mm;height:${g[3]}mm"></div>`}
-const rapJ=(s,j)=>{const m=S.set,g0=m.guru;m.guru=guruRapor(s);try{return j===30?raporHTML({...s,pcBTQ:pcBtqKini(s)}):raporJuzHTML(s,juzLead(j))}finally{m.guru=g0}};
+/* v1.124: kolom PREDIKAT surat di rapor selalu huruf. Nilai angka 60-100 ditampilkan sebagai predikatnya (skala keterangan rapor);
+   data tersimpan tetap angka. Angka di luar 60-100 dibiarkan apa adanya agar kelihatan dan bisa dibetulkan guru. */
+const hurufNilai=v=>{const n=String(v).trim()===''?NaN:+String(v).replace(',','.');return n>=60&&n<=100?(n>=90?'A':n>=80?'A-':n>=70?'B':'C'):v};
+const hurufSemua=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,hurufNilai(v)]));
+const rapHuruf=s=>({...s,surat:hurufSemua(s.surat),nj:Object.fromEntries(Object.entries(s.nj||{}).map(([j,o])=>[j,hurufSemua(o)]))});
+const rapJ=(s,j)=>{const m=S.set,g0=m.guru;m.guru=guruRapor(s);try{return j===30?raporHTML({...rapHuruf(s),pcBTQ:pcBtqKini(s)}):raporJuzHTML(rapHuruf(s),juzLead(j))}finally{m.guru=g0}};
 /* v1.118: CETAK SEMUA JUZ TERISI. Rapor paket juz (29-28-27, 26-1-2, ...) dianggap terisi bila ada minimal satu nilai surat (selain "–") di salah satu juz paketnya. */
 const nsTerisi=v=>!!v&&v!=='-'&&v!=='–';
 const juzTerisi=s=>PKT.map(g=>g[0]).filter(l=>juzTiga(l).some(jj=>Object.values((s.nj&&s.nj[jj])||{}).some(nsTerisi)));
