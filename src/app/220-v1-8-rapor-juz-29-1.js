@@ -1,5 +1,5 @@
 /* ===== v1.8: RAPOR JUZ 29-1 ===== */
-function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=R.aspek||{},T=R.tahap||[],E=esc,
+function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=Object.fromEntries(BTQ_K.map(k=>[k,btqNilai(s,k)])),T=R.tahap||[],E=esc,
   pcv=(a,b)=>{const q=a&&(a.raw||a.status)?a:b;return q?(q.raw||pcText(q)):''},
   tr=(h,c,x)=>`<tr style="height:${h}mm"${x||''}>${c}</tr>`,
   td=(c,v,cs)=>`<td class="${c}"${cs>1?` colspan="${cs}"`:''}>${v===''||v==null?'':`<span>${E(v)}</span>`}</td>`,
@@ -35,14 +35,28 @@ function raporJuzHTML(s,j){const m=S.set,g=RP.lg,R=(s.rj&&s.rj[j])||{},A=R.aspek
   return `<div class="page"><div class="rj-w">${ttl}${id}${tA}${tB}${tC}${tD}${lg}${sg}</div>
   <img class="lg" alt="" src="${S.set.logo||LOGO_DEF}" style="left:${g[0]}mm;top:${g[1]}mm;width:${g[2]}mm;height:${g[3]}mm"></div>`}
 const rapJ=(s,j)=>{const m=S.set,g0=m.guru;m.guru=guruRapor(s);try{return j===30?raporHTML(s):raporJuzHTML(s,juzLead(j))}finally{m.guru=g0}};
+/* v1.118: CETAK SEMUA JUZ TERISI. Rapor paket juz (29-28-27, 26-1-2, ...) dianggap terisi bila ada minimal satu nilai surat (selain "–") di salah satu juz paketnya. */
+const nsTerisi=v=>!!v&&v!=='-'&&v!=='–';
+const juzTerisi=s=>PKT.map(g=>g[0]).filter(l=>juzTiga(l).some(jj=>Object.values((s.nj&&s.nj[jj])||{}).some(nsTerisi)));
+const kurangBC=s=>ujKurang(s,29)+BTQ_K.filter(k=>!btqNilai(s,k)).length;
+function cetakTerisi(list,j30){autoSet();list=(list||[S.ks[S.rp]]).filter(Boolean);if(!list.length)return toast('Pilih siswa dulu.');
+  const hs=[],ada=[],bc=[];
+  list.forEach(s=>{const L=juzTerisi(s);if(!L.length)return;ada.push(s);if(kurangBC(s))bc.push(s);if(j30)hs.push([s,30]);L.forEach(j=>hs.push([s,j]))});
+  if(!ada.length)return toast('Belum ada nilai surat Juz 29 ke bawah yang terisi untuk siswa yang dipilih.');
+  const ngs=list.length-ada.length;
+  if(!confirm(`Akan mencetak ${hs.length} halaman rapor (${ada.length} siswa, hanya juz yang sudah ada nilai suratnya${j30?', termasuk Juz 30':''}).${ngs?`\n${ngs} siswa dilewati karena belum ada nilai surat Juz 29 ke bawah.`:''}${bc.length?`\n\nBagian B/C belum lengkap: ${bc.slice(0,6).map(s=>s.no+'. '+s.nama).join(', ')}${bc.length>6?` dan ${bc.length-6} lainnya`:''}.`:''}\n\nLanjut cetak?`))return;
+  const pa=$('#printArea');pa.innerHTML=hs.map(([s,j])=>rapJ(s,j)).join('');fitText(pa);
+  const t0=document.title;document.title=ada.length===1?'Rapor-semua-juz-'+ada[0].nama.replace(/\s+/g,'_'):'Rapor-semua-juz-'+S.set.kelas.split(' ')[0]+'-'+ada.length+'-siswa';
+  window.onafterprint=()=>{document.title=t0;pa.innerHTML=''};setTimeout(()=>print(),60)}
 function viewRapor(){const N=S.ks.length;
   if(!N)return `<h1>Rapor</h1><div class="card"><p class="mut">Belum ada siswa. Tambahkan atau impor dulu di halaman Siswa.</p></div>`;
   S.rp=Math.min(S.rp,N-1);
   return `<h1>Rapor</h1><div class="card"><label>Juz rapor<select id="rjz">${rjOpsi().map(j=>`<option value="${j}"${j===juzLead(S.rjuz||30)?' selected':''}>Juz ${juzLbl(j)}${j===30?' (format asli)':''}</option>`).join('')}</select></label><div class="nav" style="margin-top:12px"><button class="sm" data-rn="-1" aria-label="Sebelumnya">‹</button><div class="mid"><select id="rsel">${S.ks.map((s,i)=>`<option value="${i}"${i===S.rp?' selected':''}>${s.no}. ${esc(s.nama)}</option>`).join('')}</select></div><button class="sm" data-rn="1" aria-label="Berikutnya">›</button></div>
-  <div class="row"><button class="btn" id="pr">Cetak</button><button class="btn ghost" id="pdf">Unduh PDF</button><button class="btn ghost rfOnly" id="prFull">Lihat penuh</button></div><p class="mut" style="margin-top:10px">Di jendela cetak: kertas A4, margin "Tidak ada", skala 100%.</p></div><div class="card isi" id="isiRp" style="margin-bottom:14px"></div><div class="pvw" id="pvw"><div id="pv"></div></div>
-  <div class="card" style="margin-top:14px"><details><summary>Cetak banyak siswa / satu kelas</summary><div class="row"><button class="btn" id="prAll">Cetak satu kelas (${N})</button></div><p class="mut" style="margin:12px 0 6px">Atau pilih siswa tertentu (urutan sesuai nomor absen):</p><div class="row" style="margin:0 0 6px"><button class="sm" id="ckAll">Pilih semua</button><button class="sm" id="ckNone">Kosongkan</button></div><div id="cklist">${S.ks.map(s=>`<label class="ckr"><input type="checkbox" class="ck" value="${s.id}"${S.sel.has(s.id)?' checked':''}> ${s.no}. ${esc(s.nama)}</label>`).join('')}</div><button class="btn" id="prSel">Cetak terpilih (<span id="nsel">0</span>)</button><p class="mut" style="margin-top:10px">Di jendela cetak, pilih "Simpan sebagai PDF" untuk mendapat satu file berisi semua halaman.</p></details></div>`}
+  <div class="row"><button class="btn" id="pr">Cetak</button><button class="btn ghost" id="pdf">Unduh PDF</button><button class="btn ghost rfOnly" id="prFull">Lihat penuh</button></div><div class="row" style="margin-top:8px"><button class="btn ghost" id="prJz">Cetak semua juz terisi</button></div><p class="mut" id="prJzN" style="margin-top:6px"></p><p class="mut" style="margin-top:10px">Di jendela cetak: kertas A4, margin "Tidak ada", skala 100%.</p></div><div class="card isi" id="isiRp" style="margin-bottom:14px"></div><div class="pvw" id="pvw"><div id="pv"></div></div>
+  <div class="card" style="margin-top:14px"><details><summary>Cetak banyak siswa / satu kelas</summary><div class="row"><button class="btn" id="prAll">Cetak satu kelas (${N})</button></div><p class="mut" style="margin:12px 0 6px"><b>Semua juz terisi</b> (Juz 29 ke bawah yang sudah ada nilai suratnya, satu halaman per paket juz):</p><label class="ckr"><input type="checkbox" id="inc30"> Sertakan juga Juz 30</label><div class="row"><button class="btn ghost" id="prAllJz">Satu kelas, semua juz terisi</button><button class="btn ghost" id="prSelJz">Terpilih, semua juz terisi</button></div><p class="mut" style="margin:12px 0 6px">Atau pilih siswa tertentu (urutan sesuai nomor absen):</p><div class="row" style="margin:0 0 6px"><button class="sm" id="ckAll">Pilih semua</button><button class="sm" id="ckNone">Kosongkan</button></div><div id="cklist">${S.ks.map(s=>`<label class="ckr"><input type="checkbox" class="ck" value="${s.id}"${S.sel.has(s.id)?' checked':''}> ${s.no}. ${esc(s.nama)}</label>`).join('')}</div><button class="btn" id="prSel">Cetak terpilih (<span id="nsel">0</span>)</button><p class="mut" style="margin-top:10px">Di jendela cetak, pilih "Simpan sebagai PDF" untuk mendapat satu file berisi semua halaman.</p></details></div>`}
 function bindRapor(){if(!S.ks.length)return;
   const sh=()=>{const s=S.ks[S.rp],pv=$('#pv');if(!s||!pv)return;pv.innerHTML=rapJ(s,S.rjuz||30);fitText(pv);isiRapor(s);
+    {const L=juzTerisi(s),n=$('#prJzN');if(n)n.textContent=L.length?`Siswa ini: ${L.length} rapor juz terisi (Juz ${L.map(juzLbl).join('; ')}).`:'Siswa ini belum punya nilai surat Juz 29 ke bawah.'}
     const k=Math.min(1,($('#view').clientWidth-32)/793.7);pv.style.cssText=`transform:scale(${k});transform-origin:0 0;width:793.7px`;
     const w=$('#pvw');w.style.width=793.7*k+'px';w.style.height=1122.5*k+'px'};
   sh();$('#rsel').onchange=e=>{S.rp=+e.target.value;sh()};$('#rjz').onchange=e=>{S.rjuz=+e.target.value;sh()};
@@ -54,4 +68,5 @@ function bindRapor(){if(!S.ks.length)return;
   $('#ckAll').onclick=()=>{S.ks.forEach(s=>S.sel.add(s.id));document.querySelectorAll('.ck').forEach(c=>c.checked=true);ns()};
   $('#ckNone').onclick=()=>{S.sel.clear();document.querySelectorAll('.ck').forEach(c=>c.checked=false);ns()};
   $('#prAll').onclick=()=>cetak(S.ks);$('#prSel').onclick=()=>cetak(selL());
+  {const i30=()=>!!($('#inc30')||{}).checked;$('#prJz').onclick=()=>cetakTerisi([S.ks[S.rp]],false);$('#prAllJz').onclick=()=>cetakTerisi(S.ks,i30());$('#prSelJz').onclick=()=>cetakTerisi(selL(),i30())}
   window.onresize=()=>{if(S.page==='rapor')sh()}}

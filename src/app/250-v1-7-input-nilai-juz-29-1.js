@@ -11,8 +11,14 @@ function tahapJuz(j){const L=juzSurat(j),tot=L.reduce((a,x)=>a+x.hi-x.lo+1,0),h=
   const x=L[k],m={n:x.n,ayat:x.lo+(h-c)-1},nx=m.ayat<x.hi?{n:m.n,ayat:m.ayat+1}:{n:L[k+1].n,ayat:L[k+1].lo},aw=L[0],ak=L[L.length-1];
   return {total:tot,t1:{jml:h,a:{n:aw.n,ayat:aw.lo},b:m},t2:{jml:tot-h,a:nx,b:{n:ak.n,ayat:ak.hi}}}}
 const rngTeks=r=>`${SN[r.a.n-1]} ${r.a.ayat} – ${SN[r.b.n-1]} ${r.b.ayat}`;
-function itemsJuz(tab){const j=jzIn(),T=TABS.find(x=>x[0]===tab)[2];if(j===30||tab==='pc')return T();
+function itemsJuz(tab){const j=jzIn(),T=TABS.find(x=>x[0]===tab)[2];if(j===30||tab==='pc'||tab==='btq')return T();
   const jz=o=>Object.assign(o,{jz:j});
   if(tab==='tahfidz')return juzTiga(j).flatMap(jj=>juzSurat(jj).map(x=>Object.assign(I1(`Juz ${jj} · ${x.n}. ${x.nama}${x.lo>1||x.hi<NS[x.n-1]?` (ayat ${x.lo}–${x.hi})`:''}`,'surat',x.n,SO),{jz:jj})));
   if(tab==='tahap')return juzTiga(j).flatMap(jj=>{const p=tahapJuz(jj);return [['Tahap I',p.t1],['Tahap II',p.t2]].map(([l,r],i)=>Object.assign(I1(`Juz ${jj} · ${l} (${rngTeks(r)})`,'tahap',i,AO),{jz:jj}))});
   return T().map(jz)}
+/* v1.118: Bagian C (BTQ: Kelancaran, Tajwid, Makhroj, Menulis, Membaca) sama untuk rapor SEMUA juz: dibaca/diisi di s.aspek (sama dengan Juz 30).
+   Nilai lama per paket juz (s.rj[juz].aspek) hanya dipakai bila s.aspek masih kosong (btqMigrasi menyalinnya, idempoten, tanpa menimpa). */
+const BTQ_K=['kl','tjB','mkB','mn','mb'];
+function btqLama(s,k){for(const g of PKT){const v=(((s.rj||{})[g[0]]||{}).aspek||{})[k];if(v)return v}return ''}
+const btqNilai=(s,k)=>(s.aspek||{})[k]||btqLama(s,k);
+function btqMigrasi(s){let ch=false;BTQ_K.forEach(k=>{if(!(s.aspek||{})[k]){const v=btqLama(s,k);if(v){(s.aspek||(s.aspek={}))[k]=v;ch=true}}});return ch}

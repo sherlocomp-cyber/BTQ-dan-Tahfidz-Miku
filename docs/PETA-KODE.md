@@ -4,7 +4,7 @@ Dibuat oleh `node tools/peta.js` dari isi `src/`. Jalankan ulang setelah menamba
 Urutan berkas di folder = urutan di `index.html` (nama berawalan angka; sisipkan `015-…` di antara `010` dan `020`).
 Semua berkas `src/app/` berbagi **satu lingkup global** (satu `<script>`): tidak ada import/export.
 
-Versi aplikasi saat peta dibuat: **v1.117**
+Versi aplikasi saat peta dibuat: **v1.118**
 
 ## JavaScript aplikasi — `src/app/`
 
@@ -14,7 +14,7 @@ Versi aplikasi saat peta dibuat: **v1.117**
 | `app/020-data-indexeddb-stores-kv-pengaturan.js` | 1.8 KB | _DATA: IndexedDB (stores: kv = pengaturan, siswa)_ — `DB` `DEFAULT` `FIELDS` |
 | `app/030-otomatis-semester-tahun-pelajaran.js` | 1.1 KB | _OTOMATIS: semester, tahun pelajaran, tanggal rapor (mengikuti tanggal hari ini)_ — `AUTO_K` `isoHari` `tglParse` `autoSet` |
 | `app/040-state.js` | 0.1 KB | _STATE_ — `S` |
-| `app/050-ui.js` | 25.0 KB | _UI_ — `$` `IC` `TAMPIL` `NAV_INTI` `PAGES` `buildNav` `go` `TEMA_OK` `theme` …(+8) |
+| `app/050-ui.js` | 25.2 KB | _UI_ — `$` `IC` `TAMPIL` `NAV_INTI` `PAGES` `buildNav` `go` `TEMA_OK` `theme` …(+8) |
 | `app/060-siswa-crud-tempel-impor-excel.js` | 0.8 KB | _SISWA: CRUD, tempel, impor Excel_ — `newId` `ALIAS_NAMA` `nm` `blank` `cmpNama` `persist` |
 | `app/070-v1-34-multi-kelas-1a-6b-s-siswa-semua.js` | 16.4 KB | _v1.34: MULTI-KELAS (1A–6B). S.siswa = semua siswa; S.ks = siswa kelas aktif; pengaturan per kelas di S.set.kls_ — `KLS_ALL` `KLS_R` `klsOk` `klsBawaan` `kelasSimpan` `kelasMuat` `ksBuat` `klsTerap` `klsPerlu` …(+21) |
 | `app/080-v1-35-halaman-kelas-12-kartu-1a-6b.js` | 7.2 KB | _v1.35: halaman KELAS (12 kartu 1A–6B), impor/tambah siswa per kelas, guru per kelompok per kelas_ — `klsData` `klsGuruT` `klsJml` `klsKartu` `kelasNaik` `kelasHapus` |
@@ -24,17 +24,17 @@ Versi aplikasi saat peta dibuat: **v1.117**
 | `app/120-v1-38-layar-pilih-kelas-kelas-default.js` | 7.0 KB | _v1.38: LAYAR PILIH KELAS, KELAS DEFAULT PER PERANGKAT (localStorage, tidak disinkron), ATUR PEMBAGIAN A/B_ — `kdGet` `kdSet` `gerbangTutup` `gerbangPilih` `gerbangKoor` `gerbangBuka` `kdKartu` `AB` `abTingkat` …(+4) |
 | `app/130-v1-41-orientasi-layar-otomatis-potret.js` | 2.1 KB | _v1.41: ORIENTASI LAYAR: Otomatis/Potret/Lanskap (per perangkat, ikut btqTampil). Screen Orientation API:_ — `ORI_MSG` `oriHP` `oriNote` `oriTerap` |
 | `app/140-v1-37-tampilan-mode-otomatis-hp-desktop.js` | 3.7 KB | _v1.37: TAMPILAN: mode Otomatis/HP/Desktop + perbesar/perkecil (per perangkat, disimpan di localStorage)_ — `TP_MQ` `tampilMq` `tampilTerap` `tampilSet` `tampilMuat` |
-| `app/150-input-nilai-per-siswa-geser-per-kolom.js` | 19.5 KB | _INPUT NILAI: per siswa (geser) & per kolom_ — `SURAT` `SO` `rng` `TABS` `ITEMS` `pcText` `val` `put` `sv` …(+32) |
+| `app/150-input-nilai-per-siswa-geser-per-kolom.js` | 19.7 KB | _INPUT NILAI: per siswa (geser) & per kolom_ — `SURAT` `SO` `rng` `TABS` `ITEMS` `pcText` `val` `put` `sv` …(+32) |
 | `app/160-setoran-harian-tahfidz-btq-otomatis-ke.js` | 3.3 KB | _SETORAN HARIAN (tahfidz & BTQ) -> otomatis ke Pencapaian rapor_ — `NS` `SN` `JS` `juzSurat` `TGT` `kelasNo` `smtNo` `targetNow` |
 | `app/170-v1-18-target-juz-30-otomatis-dropdown.js` | 19.3 KB | _v1.18: target Juz 30 otomatis/dropdown, guru per kelompok tahfidz, pencapaian Juz 29-1_ — `targetTeks` `targetOto` `guruRapor` `guruDaftar` `kontrolGuru` `kontrolTarget` `pcBtqSetoran` `tahProg` `autoSt` …(+13) |
 | `app/180-rapor-render-persis-tata-letak-excel.js` | 0.1 KB | _RAPOR: render persis tata letak Excel (data tata letak = RP)_ |
 | `app/190-data-rp.js` | 7.5 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/200-data-logo-def.js` | 32.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/210-rapor-render-persis-tata-letak-excel-lanjutan.js` | 2.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). `rval` `raporHTML` `fitText` `cetak` |
-| `app/220-v1-8-rapor-juz-29-1.js` | 8.1 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `viewRapor` `bindRapor` |
+| `app/220-v1-8-rapor-juz-29-1.js` | 10.7 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `rapJ` `nsTerisi` `juzTerisi` `kurangBC` `cetakTerisi` `viewRapor` `bindRapor` |
 | `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 12.2 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+19) |
 | `app/240-v1-6-migrasi-kontrol-tanggal-semester.js` | 1.2 KB | _v1.6: MIGRASI + KONTROL TANGGAL/SEMESTER/TAHUN (idempoten)_ — `migrasi` `kontrolTgl` |
-| `app/250-v1-7-input-nilai-juz-29-1.js` | 1.9 KB | _v1.7: INPUT NILAI JUZ 29-1_ — `PKT` `rjGet` `ob` `tahapJuz` `rngTeks` `itemsJuz` |
+| `app/250-v1-7-input-nilai-juz-29-1.js` | 2.5 KB | _v1.7: INPUT NILAI JUZ 29-1_ — `PKT` `rjGet` `ob` `tahapJuz` `rngTeks` `itemsJuz` `BTQ_K` `btqLama` `btqNilai` …(+1) |
 | `app/260-v1-9-urutan-otomatis-setoran.js` | 1.7 KB | _v1.9: URUTAN OTOMATIS SETORAN_ — `sdHari` `KL_OPSI` `KC_T` `KC_B` `ketGab` `mdr` `urutSetor` `nextSt` |
 | `app/270-v1-10-rekap-bulanan-btq-tahfidz.js` | 7.9 KB | _v1.10: REKAP BULANAN BTQ/TAHFIDZ_ — `REK` `rekYm` `rekLab` `rekLabS` `rekRange` `rekTp` `rekOpsi` `rekPos` `rekTg` …(+9) |
 | `app/280-v1-11-pencarian-kelengkapan-cetak.js` | 4.0 KB | _v1.11: PENCARIAN, KELENGKAPAN CETAK, SETORAN TERTUNDA, PENGINGAT CADANGAN_ — `CARI` `cariCocok` `cariFilter` `cariLompat` `pasangCari` `selHari` `belumSetor` `kartuSetor` `kartuCad` …(+1) |
@@ -57,7 +57,7 @@ Versi aplikasi saat peta dibuat: **v1.117**
 | `app/450-v1-83-tahap-dinilai-per-surat-oleh.js` | 5.0 KB | _v1.83: Tahap dinilai per surat oleh koordinator. Nilai tiap surat langsung masuk s.surat (nilai surat di rapor_ — `TH_SR` `thIdx` `thRata` `thKunci` `thSampai` `TH_OTO` `thHitung` `thBersih` `thLengkap` …(+3) |
 | `app/460-v1-84-ui-ux-tahap-1-kelas-dipindah-dari.js` | 0.7 KB | _v1.84 (UI/UX Tahap 1): Kelas dipindah dari header ke Pengaturan (kartu di atas). Tautan umum: elemen ber-atrib_ |
 | `app/470-v1-85-ui-ux-tahap-2-layar-setoran-lebih.js` | 2.7 KB | _v1.85 (UI/UX Tahap 2): layar Setoran lebih ringan. Satu pilihan "Setelah setoran ini" menggantikan dua centang_ — `stHk` `stLain` |
-| `app/480-v1-86-ui-ux-tahap-3-bantuan-kontekstual.js` | 2.8 KB | _v1.86 (UI/UX Tahap 3): bantuan kontekstual per halaman. Tombol ? di samping judul membuka 2-3 kalimat; status _ — `HELP` `HLP_BUKA` `helpPasang` |
+| `app/480-v1-86-ui-ux-tahap-3-bantuan-kontekstual.js` | 2.9 KB | _v1.86 (UI/UX Tahap 3): bantuan kontekstual per halaman. Tombol ? di samping judul membuka 2-3 kalimat; status _ — `HELP` `HLP_BUKA` `helpPasang` |
 | `app/490-v1-87-ui-ux-tahap-4-status-simpan-jadi.js` | 2.0 KB | _v1.87 (UI/UX Tahap 4): status simpan jadi dua keadaan yang jelas. Lencana header menampilkan "Tersinkron HH.MM_ |
 | `app/500-v1-88-ui-ux-tahap-5-di-hp-480-px-tombol.js` | 2.3 KB | _v1.88 (UI/UX Tahap 5): di HP (<=480 px) tombol tema aktif membuka daftar bernama (menggantikan pemutar yang be_ |
 | `app/510-v1-102-penilaian-tasmi-input-nilai.js` | 13.6 KB | _v1.102: PENILAIAN TASMI (Input Nilai › Tasmi). Nilai Tajwid 1–25, Makhroj 1–25, Kelancaran 25–50 per bagian/su_ — `TSM_J` `TSM_C` `TSM_JUDUL` `TSM_MIME` `TSM` `tsmGrade` `tsmFmt` `tsmN` `tsmBaru` …(+13) |

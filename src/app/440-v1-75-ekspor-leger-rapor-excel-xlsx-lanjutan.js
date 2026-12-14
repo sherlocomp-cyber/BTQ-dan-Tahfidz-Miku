@@ -5,7 +5,7 @@ const xlN2C=n=>{let s='';while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s
 function xlSheet(o){return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${o.pr||''}<sheetViews>${o.view}</sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${o.cols.map(c=>`<col min="${c[0]}" max="${c[1]}" width="${c[2]}" customWidth="1"${c[3]?' hidden="1"':''}/>`).join('')}</cols><sheetData>${xlRows(o.rows)}</sheetData>${o.merges.length?`<mergeCells count="${o.merges.length}">${o.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}${o.tail||''}</worksheet>`}
 /* juz yang sudah ada isiannya */
 const xlAda30=()=>S.ks.some(s=>[s.surat,s.hadist,s.doa,s.aspek].some(o=>o&&Object.values(o).some(Boolean))||(s.tahap||[]).some(Boolean)||(s.pcBTQ&&(s.pcBTQ.raw||s.pcBTQ.status))||(s.pcTah&&(s.pcTah.raw||s.pcTah.status)));
-const xlAdaP=l=>S.ks.some(s=>{const R=(s.rj&&s.rj[l])||{};return juzTiga(l).some(jj=>Object.values((s.nj&&s.nj[jj])||{}).some(Boolean)||(((s.rj&&s.rj[jj])||{}).tahap||[]).some(Boolean))||Object.values(R.aspek||{}).some(Boolean)||!!(R.pcBTQ&&(R.pcBTQ.raw||R.pcBTQ.status))});
+const xlAdaP=l=>S.ks.some(s=>{const R=(s.rj&&s.rj[l])||{};return juzTiga(l).some(jj=>Object.values((s.nj&&s.nj[jj])||{}).some(Boolean)||(((s.rj&&s.rj[jj])||{}).tahap||[]).some(Boolean))||Object.values(R.aspek||{}).some(Boolean)||BTQ_K.some(k=>btqNilai(s,k))||!!(R.pcBTQ&&(R.pcBTQ.raw||R.pcBTQ.status))});
 /* sheet ledger: G=30 (kolom sama dengan leger asli, bisa diimpor ulang) atau juz pertama paket (kolom = surat ketiga juz) */
 function xlLedger(G){const sis=S.ks,cols=[],grp=[],add=(h,w,key,s8,s9,g,hid)=>cols.push({h,w,key,s8,s9,g,hid:!!hid});
   const has=f=>sis.some(s=>f(s)),idx={};
@@ -21,7 +21,7 @@ function xlLedger(G){const sis=S.ks,cols=[],grp=[],add=(h,w,key,s8,s9,g,hid)=>co
     const tg=juzTiga(G);let c=5;idx.surat={};idx.tahap={};
     tg.forEach(jj=>{const a=c;juzSurat(jj).forEach(x=>{idx.surat[jj+':'+x.n]=c++;add(x.n,4.7,s=>((s.nj&&s.nj[jj])||{})[x.n],41,68,'surat')});grp.push(['Juz '+jj,a,c-1,17,19,22])});
     const R=s=>(s.rj&&s.rj[G])||{},a0=c;
-    [['Tajwid','tjT'],['Makhroj','mkT'],['Murojaah','mrT'],['KELANCARAN','kl'],['TAJWID','tjB'],['MAKHROJ','mkB'],['MENULIS','mn'],['MEMBACA','mb']].forEach(([l,k],i)=>{(idx.asp||(idx.asp={}))[k]=c++;add(l,10,s=>(R(s).aspek||{})[k],i<3?52:55,i<3?52:55)});
+    [['Tajwid','tjT'],['Makhroj','mkT'],['Murojaah','mrT'],['KELANCARAN','kl'],['TAJWID','tjB'],['MAKHROJ','mkB'],['MENULIS','mn'],['MEMBACA','mb']].forEach(([l,k],i)=>{(idx.asp||(idx.asp={}))[k]=c++;add(l,10,s=>BTQ_K.includes(k)?btqNilai(s,k):(R(s).aspek||{})[k],i<3?52:55,i<3?52:55)});
     grp.push(['TAHFIDZ',a0,a0+2,31,19,19],['BTQ',a0+3,a0+7,32,19,19]);
     idx.pcB=c++;add('BTQ',22,s=>(s.pcBTQ.raw||pcText(s.pcBTQ)),51,77);idx.pcT=c++;add('Tahfidz',23.43,s=>(s.pcTah.raw||pcText(s.pcTah)),51,77);grp.push(['Pencapaian',c-2,c-1,34,22,22]);
     const t0=c;tg.forEach(jj=>{idx.tahap[jj]=[c,c+1];[0,1].forEach(i=>{c++;add(`Juz ${jj} T${i+1}`,10,s=>(((s.rj&&s.rj[jj])||{}).tahap||[])[i],57,57)})});grp.push(['Tahapan',t0,c-1,37,19,22]);
