@@ -4,7 +4,7 @@ Dibuat oleh `node tools/peta.js` dari isi `src/`. Jalankan ulang setelah menamba
 Urutan berkas di folder = urutan di `index.html` (nama berawalan angka; sisipkan `015-…` di antara `010` dan `020`).
 Semua berkas `src/app/` berbagi **satu lingkup global** (satu `<script>`): tidak ada import/export.
 
-Versi aplikasi saat peta dibuat: **v1.124**
+Versi aplikasi saat peta dibuat: **v1.125**
 
 ## JavaScript aplikasi — `src/app/`
 
@@ -24,7 +24,7 @@ Versi aplikasi saat peta dibuat: **v1.124**
 | `app/120-v1-38-layar-pilih-kelas-kelas-default.js` | 7.0 KB | _v1.38: LAYAR PILIH KELAS, KELAS DEFAULT PER PERANGKAT (localStorage, tidak disinkron), ATUR PEMBAGIAN A/B_ — `kdGet` `kdSet` `gerbangTutup` `gerbangPilih` `gerbangKoor` `gerbangBuka` `kdKartu` `AB` `abTingkat` …(+4) |
 | `app/130-v1-41-orientasi-layar-otomatis-potret.js` | 2.1 KB | _v1.41: ORIENTASI LAYAR: Otomatis/Potret/Lanskap (per perangkat, ikut btqTampil). Screen Orientation API:_ — `ORI_MSG` `oriHP` `oriNote` `oriTerap` |
 | `app/140-v1-37-tampilan-mode-otomatis-hp-desktop.js` | 3.7 KB | _v1.37: TAMPILAN: mode Otomatis/HP/Desktop + perbesar/perkecil (per perangkat, disimpan di localStorage)_ — `TP_MQ` `tampilMq` `tampilTerap` `tampilSet` `tampilMuat` |
-| `app/150-input-nilai-per-siswa-geser-per-kolom.js` | 20.2 KB | _INPUT NILAI: per siswa (geser) & per kolom_ — `SURAT` `SO` `rng` `TABS` `ITEMS` `pcText` `val` `put` `sv` …(+34) |
+| `app/150-input-nilai-per-siswa-geser-per-kolom.js` | 20.0 KB | _INPUT NILAI: per siswa (geser) & per kolom_ — `SURAT` `SO` `rng` `TABS` `ITEMS` `pcText` `val` `put` `sv` …(+34) |
 | `app/160-setoran-harian-tahfidz-btq-otomatis-ke.js` | 3.3 KB | _SETORAN HARIAN (tahfidz & BTQ) -> otomatis ke Pencapaian rapor_ — `NS` `SN` `JS` `juzSurat` `TGT` `kelasNo` `smtNo` `targetNow` |
 | `app/170-v1-18-target-juz-30-otomatis-dropdown.js` | 19.3 KB | _v1.18: target Juz 30 otomatis/dropdown, guru per kelompok tahfidz, pencapaian Juz 29-1_ — `targetTeks` `targetOto` `guruRapor` `guruDaftar` `kontrolGuru` `kontrolTarget` `pcBtqSetoran` `tahProg` `autoSt` …(+13) |
 | `app/180-rapor-render-persis-tata-letak-excel.js` | 0.1 KB | _RAPOR: render persis tata letak Excel (data tata letak = RP)_ |
@@ -32,7 +32,7 @@ Versi aplikasi saat peta dibuat: **v1.124**
 | `app/200-data-logo-def.js` | 32.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). **DATA BESAR — jangan dibuka/dicetak** (`grep -c`/`head -c 200` saja) |
 | `app/210-rapor-render-persis-tata-letak-excel-lanjutan.js` | 2.7 KB | 🔒 **TERLINDUNGI** (cetak rapor Juz 30). `rval` `raporHTML` `fitText` `cetak` |
 | `app/220-v1-8-rapor-juz-29-1.js` | 12.9 KB | _v1.8: RAPOR JUZ 29-1_ — `raporJuzHTML` `hurufNilai` `hurufSemua` `rapHuruf` `rapJ` `nsTerisi` `juzTerisi` `juz30Terisi` `kurangBC` …(+5) |
-| `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 13.2 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+21) |
+| `app/230-v1-89-ujian-tahfidz-semester-rapor.js` | 13.0 KB | _v1.89: UJIAN TAHFIDZ SEMESTER (rapor Bagian B + input bergaya form) =====_ — `UJ_MAX` `UJ_SKALA` `UJ_NOTE` `ujNum` `ujFmt` `ujPos` `ujStatus` `ujMel` `ujVal` …(+21) |
 | `app/240-v1-6-migrasi-kontrol-tanggal-semester.js` | 1.2 KB | _v1.6: MIGRASI + KONTROL TANGGAL/SEMESTER/TAHUN (idempoten)_ — `migrasi` `kontrolTgl` |
 | `app/250-v1-7-input-nilai-juz-29-1.js` | 2.5 KB | _v1.7: INPUT NILAI JUZ 29-1_ — `PKT` `rjGet` `ob` `tahapJuz` `rngTeks` `itemsJuz` `BTQ_K` `btqLama` `btqNilai` …(+1) |
 | `app/260-v1-9-urutan-otomatis-setoran.js` | 1.7 KB | _v1.9: URUTAN OTOMATIS SETORAN_ — `sdHari` `KL_OPSI` `KC_T` `KC_B` `ketGab` `mdr` `urutSetor` `nextSt` |

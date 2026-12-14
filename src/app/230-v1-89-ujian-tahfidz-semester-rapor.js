@@ -19,8 +19,9 @@ function ujPos(s){const t=targetNow(),e=lastSet(s,'tahfidz');if(!t||!t.tah||!e)r
   if(e.tahap||n<78)a='Melampaui';else if(n>t.tah[1]||(n===t.tah[1]&&e.selesai))a='Tercapai';
   return {a,e}}
 function ujStatus(s,tanpaTanda){
-  if(!tanpaTanda&&s.uj&&s.uj.mel)return 'Melampaui';
   const p=s.pcTah&&s.pcTah.status;
+  if(p==='Tidak')return '';
+  if(!tanpaTanda&&s.uj&&s.uj.mel&&!p)return 'Melampaui';
   return p==='Melampaui'||p==='Tercapai'?p:''}
 const ujMel=(s,tanpaTanda)=>ujStatus(s,tanpaTanda)!=='';
 function ujVal(s,key,paksa){
@@ -37,19 +38,16 @@ function ujTargetTeks(){const m=S.set,md=m.targetMode||'auto';let t=null;
   if(t)return t.tl;
   return String(m.target||'').split(' / ')[0].replace(/^Tahfidz\s+/i,'').trim()}
 function ujCapai(s){
-  if(s.uj&&s.uj.mel)return 'MELAMPAUI TARGET';
-  const p=(s.pcTah&&s.pcTah.status)||'';return p?pcText({status:p,pos:''}):''}
+  const p=(s.pcTah&&s.pcTah.status)||(s.uj&&s.uj.mel?'Melampaui':'');return p?pcText({status:p,pos:''}):''}
 /* posisi hafalan sekarang = setoran tahfidz terbaru (cadangan: posisi pencapaian lama) */
 function ujPosTeks(s){return String(pcTahKini(s).pos||'').trim()}
 /* v1.121: posisi (surat/ayat) pencapaian tahfidz di rapor = setoran tahfidz terbaru; status (Melampaui/Tercapai/Tidak) tetap pilihan guru.
    Dihitung saat dibaca, data siswa tidak ditulis ulang. Tanpa setoran: isian lama. */
 function pcTahKini(s){const p=s.pcTah||{status:'',pos:'',raw:''},e=lastSet(s,'tahfidz');if(!e)return p;
   const x={status:p.status||'',pos:e.pos||posTeks(e)};x.raw=pcText(x)||x.pos;return x}
-/* v1.121: pencapaian BTQ sepenuhnya dari setoran BTQ terbaru (posisi + status vs target kelas/semester).
-   Melampaui = jilid Iqra di atas target, atau sudah Al-Qur'an padahal targetnya Iqra. Tanpa setoran: isian lama. */
+/* v1.125: pencapaian BTQ: posisi dari setoran BTQ terbaru; status HANYA pilihan guru (tidak dihitung otomatis). Tanpa setoran: isian lama. */
 function pcBtqKini(s){const p=s.pcBTQ||{status:'',pos:'',raw:''},e=lastSet(s,'btq');if(!e)return p;
-  const t=targetNow(),lewat=!!t&&t.iqra!=='quran'&&(e.bm==='quran'||+e.iqra>t.iqra);
-  const x={status:lewat?'Melampaui':autoSt(s,'btq')||p.status||'',pos:e.pos||posTeks(e)};x.raw=pcText(x)||x.pos;return x}
+  const x={status:p.status||'',pos:e.pos||posTeks(e)};x.raw=pcText(x)||x.pos;return x}
 function ujKetTeks(s,paksa){return 'Hafalan sekarang:\n'+(ujPosTeks(s)||'-')+'\nStatus:\n'+(ujCapai(s,paksa)||'-')}
 /* Di bawah tabel (di luar tabel): target semester + skala nilai akhir */
 const ujBawah=()=>'Target semester: '+(ujTargetTeks()||'-')+'\n'+UJ_NOTE;

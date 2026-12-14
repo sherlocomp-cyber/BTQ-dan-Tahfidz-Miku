@@ -1,3 +1,3 @@
 
 'use strict';
-const VERSI='v1.124';
+const VERSI='v1.125';
